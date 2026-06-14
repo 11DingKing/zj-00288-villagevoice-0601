@@ -294,7 +294,7 @@ router.post("/comments/:storyId", (req, res) => {
   }
 
   const story = db
-    .prepare('SELECT id FROM stories WHERE id = ? AND status = "exhibited"')
+    .prepare("SELECT id FROM stories WHERE id = ? AND status = 'exhibited'")
     .get(storyId);
   if (!story) {
     return res.status(404).json({ error: "故事不存在" });
