@@ -36,9 +36,7 @@ export default function AdminLogin() {
           <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-white/10 backdrop-blur flex items-center justify-center">
             <span className="text-white font-serif text-3xl font-bold">村</span>
           </div>
-          <h1 className="text-2xl font-serif font-bold text-white mb-1">
-            村声管理后台
-          </h1>
+          <h1 className="text-2xl font-serif font-bold text-white mb-1">村声管理后台</h1>
           <p className="text-sage-200 text-sm">内容编辑与策展系统</p>
         </div>
 
@@ -55,30 +53,22 @@ export default function AdminLogin() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                用户名
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-1.5">用户名</label>
               <input
                 type="text"
                 value={formData.username}
-                onChange={(e) =>
-                  setFormData((prev) => ({ ...prev, username: e.target.value }))
-                }
+                onChange={(e) => setFormData((prev) => ({ ...prev, username: e.target.value }))}
                 className="w-full px-4 py-2.5 border-2 border-gray-200 rounded-md focus:border-sage-500 focus:outline-none transition-colors"
                 placeholder="请输入用户名"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                密码
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-1.5">密码</label>
               <input
                 type="password"
                 value={formData.password}
-                onChange={(e) =>
-                  setFormData((prev) => ({ ...prev, password: e.target.value }))
-                }
+                onChange={(e) => setFormData((prev) => ({ ...prev, password: e.target.value }))}
                 className="w-full px-4 py-2.5 border-2 border-gray-200 rounded-md focus:border-sage-500 focus:outline-none transition-colors"
                 placeholder="请输入密码"
               />

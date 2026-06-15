@@ -14,18 +14,11 @@ export default function SubmitSuccess() {
             stroke="currentColor"
             viewBox="0 0 24 24"
           >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M5 13l4 4L19 7"
-            />
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
           </svg>
         </div>
 
-        <h1 className="text-2xl font-serif font-semibold text-brown-800 mb-4">
-          投稿成功！
-        </h1>
+        <h1 className="text-2xl font-serif font-semibold text-brown-800 mb-4">投稿成功！</h1>
 
         <p className="text-ink-light mb-6">
           感谢您的分享！您的口述故事已成功提交，我们会尽快审核。
@@ -37,9 +30,7 @@ export default function SubmitSuccess() {
             <p className="text-2xl font-serif font-bold text-brown-700 tracking-wider">
               {submission.submission_number}
             </p>
-            <p className="text-xs text-ink-light/60 mt-2">
-              请妥善保管此编号，可用于查询审核状态
-            </p>
+            <p className="text-xs text-ink-light/60 mt-2">请妥善保管此编号，可用于查询审核状态</p>
           </div>
         )}
 

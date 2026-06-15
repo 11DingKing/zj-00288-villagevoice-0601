@@ -73,10 +73,7 @@ export default function ExhibitionDetail() {
     return (
       <div className="max-w-6xl mx-auto px-4 py-12 text-center">
         <p className="text-ink-light">展区不存在</p>
-        <Link
-          to="/exhibitions"
-          className="text-brown-700 hover:underline mt-4 inline-block"
-        >
+        <Link to="/exhibitions" className="text-brown-700 hover:underline mt-4 inline-block">
           返回展览列表
         </Link>
       </div>
@@ -156,12 +153,7 @@ export default function ExhibitionDetail() {
           >
             <div className="flex items-center gap-3 mb-4">
               <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-sage-500 to-teal-600 text-white flex items-center justify-center shadow">
-                <svg
-                  className="w-5 h-5"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -192,10 +184,7 @@ export default function ExhibitionDetail() {
 
   return (
     <div>
-      <div
-        className="relative overflow-hidden"
-        style={{ backgroundColor: exhibition.cover_color }}
-      >
+      <div className="relative overflow-hidden" style={{ backgroundColor: exhibition.cover_color }}>
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-0 right-0 w-96 h-96 rounded-full bg-white" />
           <div className="absolute bottom-0 left-0 w-64 h-64 rounded-full bg-white" />
@@ -205,12 +194,7 @@ export default function ExhibitionDetail() {
             to="/exhibitions"
             className="inline-flex items-center gap-1 text-white/80 hover:text-white text-sm mb-5"
           >
-            <svg
-              className="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -221,12 +205,7 @@ export default function ExhibitionDetail() {
             返回展览列表
           </Link>
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs mb-5">
-            <svg
-              className="w-3.5 h-3.5"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
+            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -242,9 +221,7 @@ export default function ExhibitionDetail() {
           <p className="text-white/80 text-base md:text-lg mb-3 leading-relaxed">
             {exhibition.description}
           </p>
-          <p className="text-white/60 text-sm">
-            {exhibition.stories?.length || 0} 篇口述故事
-          </p>
+          <p className="text-white/60 text-sm">{exhibition.stories?.length || 0} 篇口述故事</p>
         </div>
       </div>
 
@@ -293,21 +270,14 @@ export default function ExhibitionDetail() {
               </svg>
               开启导览线
             </h3>
-            <p className="text-sm text-ink-light/80 mt-1">
-              沿着策展视角，一篇接一篇顺着听故事
-            </p>
+            <p className="text-sm text-ink-light/80 mt-1">沿着策展视角，一篇接一篇顺着听故事</p>
           </div>
           <button
             onClick={startTour}
             disabled={!hasStories}
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-terracotta-500 to-brown-600 text-white font-medium shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all"
           >
-            <svg
-              className="w-5 h-5"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -339,18 +309,9 @@ export default function ExhibitionDetail() {
             stroke="currentColor"
             viewBox="0 0 24 24"
           >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d={modeInfo.icon}
-            />
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={modeInfo.icon} />
           </svg>
-          {mode === "timeline"
-            ? "按年代看故事"
-            : mode === "map"
-              ? "按原籍看故事"
-              : "展区故事"}
+          {mode === "timeline" ? "按年代看故事" : mode === "map" ? "按原籍看故事" : "展区故事"}
         </h2>
         {hasStories ? (
           mode === "timeline" ? (

@@ -113,9 +113,7 @@ function initDb() {
   const hasOrgMode = exColumns.some((c) => c.name === "organization_mode");
   const hasCoverImg = exColumns.some((c) => c.name === "cover_image");
   if (!hasOrgMode) {
-    db.prepare(
-      "ALTER TABLE exhibitions ADD COLUMN organization_mode TEXT DEFAULT 'list'",
-    ).run();
+    db.prepare("ALTER TABLE exhibitions ADD COLUMN organization_mode TEXT DEFAULT 'list'").run();
   }
   if (!hasCoverImg) {
     db.prepare("ALTER TABLE exhibitions ADD COLUMN cover_image TEXT").run();
@@ -126,9 +124,7 @@ function initDb() {
   const hasMapLat = esColumns.some((c) => c.name === "map_lat");
   const hasMapLng = esColumns.some((c) => c.name === "map_lng");
   if (!hasTimelineYear) {
-    db.prepare(
-      "ALTER TABLE exhibition_stories ADD COLUMN timeline_year INTEGER",
-    ).run();
+    db.prepare("ALTER TABLE exhibition_stories ADD COLUMN timeline_year INTEGER").run();
   }
   if (!hasMapLat) {
     db.prepare("ALTER TABLE exhibition_stories ADD COLUMN map_lat REAL").run();
@@ -142,14 +138,10 @@ function initDb() {
     CREATE INDEX IF NOT EXISTS idx_ex_stories_year ON exhibition_stories(timeline_year);
   `);
 
-  const editorCount = db
-    .prepare("SELECT COUNT(*) as count FROM editors")
-    .get().count;
+  const editorCount = db.prepare("SELECT COUNT(*) as count FROM editors").get().count;
   if (editorCount === 0) {
     const hash = bcrypt.hashSync("admin123", 10);
-    db.prepare(
-      "INSERT INTO editors (username, password_hash) VALUES (?, ?)",
-    ).run("admin", hash);
+    db.prepare("INSERT INTO editors (username, password_hash) VALUES (?, ?)").run("admin", hash);
     console.log("默认编辑账号已创建: admin / admin123");
   }
 }

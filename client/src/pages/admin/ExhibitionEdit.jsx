@@ -80,10 +80,7 @@ export default function AdminExhibitionEdit() {
         sort_order: exhibition.sort_order,
         is_active: exhibition.is_active,
       });
-      await adminApi.setExhibitionOrganization(
-        id,
-        exhibition.organization_mode || "list",
-      );
+      await adminApi.setExhibitionOrganization(id, exhibition.organization_mode || "list");
       alert("保存成功");
       loadExhibition();
     } catch (err) {
@@ -172,10 +169,7 @@ export default function AdminExhibitionEdit() {
   const filteredStories = allStories.filter((s) => {
     if (stories.find((st) => st.id === s.id)) return false;
     if (!searchStories.trim()) return true;
-    return (
-      s.title.includes(searchStories) ||
-      s.storyteller_name.includes(searchStories)
-    );
+    return s.title.includes(searchStories) || s.storyteller_name.includes(searchStories);
   });
 
   if (loading) {
@@ -195,10 +189,7 @@ export default function AdminExhibitionEdit() {
     return (
       <div className="text-center py-12 text-gray-500">
         展区不存在
-        <Link
-          to="/admin/exhibitions"
-          className="text-sage-600 hover:underline ml-2"
-        >
+        <Link to="/admin/exhibitions" className="text-sage-600 hover:underline ml-2">
           返回列表
         </Link>
       </div>
@@ -211,16 +202,8 @@ export default function AdminExhibitionEdit() {
     <div>
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
-          <Link
-            to="/admin/exhibitions"
-            className="text-gray-500 hover:text-gray-700"
-          >
-            <svg
-              className="w-5 h-5"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
+          <Link to="/admin/exhibitions" className="text-gray-500 hover:text-gray-700">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -229,9 +212,7 @@ export default function AdminExhibitionEdit() {
               />
             </svg>
           </Link>
-          <h1 className="text-2xl font-serif font-bold text-sage-800">
-            编辑展区
-          </h1>
+          <h1 className="text-2xl font-serif font-bold text-sage-800">编辑展区</h1>
         </div>
         <button
           onClick={handleSave}
@@ -244,9 +225,7 @@ export default function AdminExhibitionEdit() {
 
       <div className="space-y-6">
         <div className="bg-white rounded-lg shadow-sm p-6">
-          <h2 className="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b">
-            展陈组织方式
-          </h2>
+          <h2 className="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b">展陈组织方式</h2>
           <p className="text-sm text-gray-500 mb-4">
             选择本展区故事的展陈组织方式，不同的方式会在公众端呈现不同的浏览体验。
           </p>
@@ -271,9 +250,7 @@ export default function AdminExhibitionEdit() {
                 <div className="flex items-start gap-3">
                   <span
                     className={`w-5 h-5 rounded-full border-2 flex-shrink-0 flex items-center justify-center mt-0.5 ${
-                      currentMode === mode.value
-                        ? "border-sage-600"
-                        : "border-gray-300"
+                      currentMode === mode.value ? "border-sage-600" : "border-gray-300"
                     }`}
                   >
                     {currentMode === mode.value && (
@@ -292,14 +269,10 @@ export default function AdminExhibitionEdit() {
 
         <div className="grid lg:grid-cols-2 gap-6">
           <div className="bg-white rounded-lg shadow-sm p-6">
-            <h2 className="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b">
-              基本信息
-            </h2>
+            <h2 className="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b">基本信息</h2>
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  展区名称
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">展区名称</label>
                 <input
                   type="text"
                   name="name"
@@ -321,9 +294,7 @@ export default function AdminExhibitionEdit() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  展区描述
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">展区描述</label>
                 <textarea
                   name="description"
                   value={exhibition.description || ""}
@@ -333,9 +304,7 @@ export default function AdminExhibitionEdit() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  展区导语
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">展区导语</label>
                 <textarea
                   name="intro_text"
                   value={exhibition.intro_text || ""}
@@ -346,9 +315,7 @@ export default function AdminExhibitionEdit() {
               </div>
               <div className="flex gap-4">
                 <div className="flex-1">
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    封面颜色
-                  </label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">封面颜色</label>
                   <input
                     type="color"
                     name="cover_color"
@@ -358,9 +325,7 @@ export default function AdminExhibitionEdit() {
                   />
                 </div>
                 <div className="flex-1">
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    排序
-                  </label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">排序</label>
                   <input
                     type="number"
                     name="sort_order"
@@ -393,9 +358,7 @@ export default function AdminExhibitionEdit() {
           <div className="bg-white rounded-lg shadow-sm p-6">
             <div className="flex items-center justify-between mb-4 pb-2 border-b">
               <div>
-                <h2 className="text-lg font-semibold text-gray-800">
-                  展区故事
-                </h2>
+                <h2 className="text-lg font-semibold text-gray-800">展区故事</h2>
                 <p className="text-xs text-gray-500 mt-1">
                   {currentMode === "timeline"
                     ? "时间轴模式：可设置每个故事的年代"
@@ -421,9 +384,7 @@ export default function AdminExhibitionEdit() {
                     <div
                       key={story.id}
                       className={`p-3 bg-gray-50 rounded border-2 transition-colors ${
-                        draggedIndex === index
-                          ? "border-sage-400 bg-sage-50"
-                          : "border-transparent"
+                        draggedIndex === index ? "border-sage-400 bg-sage-50" : "border-transparent"
                       }`}
                     >
                       <div
@@ -445,18 +406,13 @@ export default function AdminExhibitionEdit() {
                                 {story.title}
                               </p>
                               <p className="text-xs text-gray-500">
-                                {story.storyteller_name} ·{" "}
-                                {story.origin_province}
+                                {story.storyteller_name} · {story.origin_province}
                               </p>
                             </div>
                             <div className="flex items-center gap-1 flex-shrink-0">
                               {currentMode === "timeline" && (
                                 <button
-                                  onClick={() =>
-                                    setEditingMetaId(
-                                      isEditing ? null : story.id,
-                                    )
-                                  }
+                                  onClick={() => setEditingMetaId(isEditing ? null : story.id)}
                                   className="text-xs px-2 py-1 rounded bg-blue-100 text-blue-700 hover:bg-blue-200"
                                 >
                                   {isEditing ? "收起" : "设年代"}
@@ -469,9 +425,7 @@ export default function AdminExhibitionEdit() {
                                     : "bg-gray-100 text-gray-600"
                                 }`}
                               >
-                                {story.status === "exhibited"
-                                  ? "已入展"
-                                  : "草稿"}
+                                {story.status === "exhibited" ? "已入展" : "草稿"}
                               </span>
                               <button
                                 onClick={() => handleRemoveStory(story.id)}
@@ -503,44 +457,28 @@ export default function AdminExhibitionEdit() {
                                     placeholder="年代，如1950"
                                     value={meta?.timeline_year || ""}
                                     onChange={(e) =>
-                                      handleMetaChange(
-                                        story.id,
-                                        "timeline_year",
-                                        e.target.value,
-                                      )
+                                      handleMetaChange(story.id, "timeline_year", e.target.value)
                                     }
                                     className="w-28 px-2 py-1 text-xs border border-gray-300 rounded"
                                   />
-                                  <span className="text-xs text-gray-400">
-                                    或直接选：
-                                  </span>
-                                  {[
-                                    "1940",
-                                    "1950",
-                                    "1960",
-                                    "1970",
-                                    "1980",
-                                    "1990",
-                                    "2000",
-                                  ].map((y) => (
-                                    <button
-                                      key={y}
-                                      onClick={() =>
-                                        handleMetaChange(
-                                          story.id,
-                                          "timeline_year",
-                                          y,
-                                        )
-                                      }
-                                      className={`text-xs px-2 py-0.5 rounded ${
-                                        String(meta?.timeline_year) === y
-                                          ? "bg-sage-600 text-white"
-                                          : "bg-gray-200 text-gray-600"
-                                      }`}
-                                    >
-                                      {y}s
-                                    </button>
-                                  ))}
+                                  <span className="text-xs text-gray-400">或直接选：</span>
+                                  {["1940", "1950", "1960", "1970", "1980", "1990", "2000"].map(
+                                    (y) => (
+                                      <button
+                                        key={y}
+                                        onClick={() =>
+                                          handleMetaChange(story.id, "timeline_year", y)
+                                        }
+                                        className={`text-xs px-2 py-0.5 rounded ${
+                                          String(meta?.timeline_year) === y
+                                            ? "bg-sage-600 text-white"
+                                            : "bg-gray-200 text-gray-600"
+                                        }`}
+                                      >
+                                        {y}s
+                                      </button>
+                                    ),
+                                  )}
                                   <button
                                     onClick={() => handleSaveMeta(story.id)}
                                     className="text-xs px-2 py-1 rounded bg-sage-600 text-white hover:bg-sage-700"
@@ -550,13 +488,9 @@ export default function AdminExhibitionEdit() {
                                 </>
                               ) : (
                                 <>
-                                  <span className="text-xs text-gray-500">
-                                    时间轴年代：
-                                  </span>
+                                  <span className="text-xs text-gray-500">时间轴年代：</span>
                                   <span className="text-xs px-2 py-0.5 rounded bg-brown-100 text-brown-800">
-                                    {meta?.timeline_year
-                                      ? `${meta.timeline_year}年代`
-                                      : "未设置"}
+                                    {meta?.timeline_year ? `${meta.timeline_year}年代` : "未设置"}
                                   </span>
                                   {story.story_year && (
                                     <span className="text-xs text-gray-400">
@@ -574,17 +508,13 @@ export default function AdminExhibitionEdit() {
                 })}
               </div>
             ) : (
-              <p className="text-center text-gray-400 py-12">
-                暂无故事，点击右上角添加
-              </p>
+              <p className="text-center text-gray-400 py-12">暂无故事，点击右上角添加</p>
             )}
 
             {currentMode === "timeline" &&
               storiesMeta.filter((m) => m.timeline_year).length > 0 && (
                 <div className="mt-4 pt-4 border-t border-gray-100">
-                  <p className="text-xs font-medium text-gray-600 mb-2">
-                    年代分布预览：
-                  </p>
+                  <p className="text-xs font-medium text-gray-600 mb-2">年代分布预览：</p>
                   <div className="flex flex-wrap gap-2">
                     {Object.entries(
                       storiesMeta
@@ -610,9 +540,7 @@ export default function AdminExhibitionEdit() {
 
             {currentMode === "map" && (
               <div className="mt-4 pt-4 border-t border-gray-100">
-                <p className="text-xs font-medium text-gray-600 mb-2">
-                  原籍省份分布：
-                </p>
+                <p className="text-xs font-medium text-gray-600 mb-2">原籍省份分布：</p>
                 <div className="flex flex-wrap gap-2">
                   {Object.entries(
                     stories.reduce((acc, s) => {
@@ -640,9 +568,7 @@ export default function AdminExhibitionEdit() {
       {showAddModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-lg max-w-lg w-full p-6 max-h-[80vh] flex flex-col">
-            <h3 className="text-lg font-semibold text-gray-800 mb-4">
-              添加故事到展区
-            </h3>
+            <h3 className="text-lg font-semibold text-gray-800 mb-4">添加故事到展区</h3>
             <input
               type="text"
               value={searchStories}
@@ -658,9 +584,7 @@ export default function AdminExhibitionEdit() {
                     onClick={() => handleAddStory(story.id)}
                     className="w-full text-left p-3 border border-gray-200 rounded-md hover:border-sage-400 hover:bg-sage-50 transition-colors"
                   >
-                    <p className="font-medium text-gray-800 text-sm">
-                      {story.title}
-                    </p>
+                    <p className="font-medium text-gray-800 text-sm">{story.title}</p>
                     <p className="text-xs text-gray-500">
                       {story.storyteller_name} · {story.origin_province}
                       {story.story_year ? ` · ${story.story_year}年代` : ""}
@@ -668,9 +592,7 @@ export default function AdminExhibitionEdit() {
                   </button>
                 ))
               ) : (
-                <p className="text-center text-gray-400 py-8">
-                  没有可添加的故事
-                </p>
+                <p className="text-center text-gray-400 py-8">没有可添加的故事</p>
               )}
             </div>
             <button

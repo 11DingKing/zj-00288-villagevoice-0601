@@ -52,9 +52,7 @@ router.get("/stories", (req, res) => {
     orderBy = "ORDER BY likes DESC";
   }
 
-  const countStmt = db.prepare(
-    `SELECT COUNT(*) as total FROM stories ${whereClause}`,
-  );
+  const countStmt = db.prepare(`SELECT COUNT(*) as total FROM stories ${whereClause}`);
   const { total } = countStmt.get(params);
 
   const stmt = db.prepare(`
@@ -69,9 +67,7 @@ router.get("/stories", (req, res) => {
   const stories = stmt.all({ ...params, limit: Number(limit), offset });
 
   stories.forEach((story) => {
-    story.content = story.content
-      ? story.content.substring(0, 150) + "..."
-      : "";
+    story.content = story.content ? story.content.substring(0, 150) + "..." : "";
   });
 
   res.json({ stories, total, page: Number(page), limit: Number(limit) });
@@ -142,13 +138,7 @@ router.post("/stories", (req, res) => {
     media_ids,
   } = req.body;
 
-  if (
-    !title ||
-    !storyteller_name ||
-    !origin_province ||
-    !village_location ||
-    !content
-  ) {
+  if (!title || !storyteller_name || !origin_province || !village_location || !content) {
     return res.status(400).json({ error: "请填写所有必填项" });
   }
 
@@ -228,9 +218,7 @@ router.get("/stories/by-number/:number", (req, res) => {
 
 router.post("/stories/:id/like", (req, res) => {
   const { id } = req.params;
-  const story = db
-    .prepare("SELECT id FROM stories WHERE id = ? AND status = 'exhibited'")
-    .get(id);
+  const story = db.prepare("SELECT id FROM stories WHERE id = ? AND status = 'exhibited'").get(id);
 
   if (!story) {
     return res.status(404).json({ error: "故事不存在" });
@@ -286,9 +274,7 @@ router.get("/exhibitions/:slug", (req, res) => {
     .all(exhibition.id);
 
   stories.forEach((story) => {
-    story.content = story.content
-      ? story.content.substring(0, 120) + "..."
-      : "";
+    story.content = story.content ? story.content.substring(0, 120) + "..." : "";
   });
 
   exhibition.stories = stories;
@@ -355,9 +341,7 @@ router.post("/comments/:storyId", (req, res) => {
     .run(storyId, author_name, content);
 
   const comment = db
-    .prepare(
-      "SELECT id, author_name, content, created_at FROM comments WHERE id = ?",
-    )
+    .prepare("SELECT id, author_name, content, created_at FROM comments WHERE id = ?")
     .get(info.lastInsertRowid);
 
   res.json(comment);
@@ -370,13 +354,9 @@ router.get("/stats/overview", (req, res) => {
   const totalExhibitions = db
     .prepare("SELECT COUNT(*) as count FROM exhibitions WHERE is_active = 1")
     .get().count;
-  const totalSubmissions = db
-    .prepare("SELECT COUNT(*) as count FROM stories")
-    .get().count;
+  const totalSubmissions = db.prepare("SELECT COUNT(*) as count FROM stories").get().count;
   const totalViews = db
-    .prepare(
-      "SELECT COALESCE(SUM(views), 0) as total FROM stories WHERE status = 'exhibited'",
-    )
+    .prepare("SELECT COALESCE(SUM(views), 0) as total FROM stories WHERE status = 'exhibited'")
     .get().total;
 
   res.json({
@@ -450,8 +430,7 @@ router.post("/media/upload", upload.array("files", 20), (req, res) => {
 
     files.forEach((file, index) => {
       const type = getMediaType(file.mimetype);
-      const subDir =
-        type === "image" ? "images" : type === "audio" ? "audio" : "video";
+      const subDir = type === "image" ? "images" : type === "audio" ? "audio" : "video";
       const url = `/uploads/${subDir}/${file.filename}`;
       const info = stmt.run(
         story_id ? Number(story_id) : 0,
@@ -510,8 +489,7 @@ router.post("/stories/:id/media", upload.array("files", 20), (req, res) => {
 
     files.forEach((file, index) => {
       const type = getMediaType(file.mimetype);
-      const subDir =
-        type === "image" ? "images" : type === "audio" ? "audio" : "video";
+      const subDir = type === "image" ? "images" : type === "audio" ? "audio" : "video";
       const url = `/uploads/${subDir}/${file.filename}`;
       const info = stmt.run(
         Number(id),
@@ -547,9 +525,7 @@ router.get("/stories/:id/media", (req, res) => {
   const { id } = req.params;
   const onlySelected = req.query.selected === "1";
 
-  const story = db
-    .prepare("SELECT id FROM stories WHERE id = ? AND status = 'exhibited'")
-    .get(id);
+  const story = db.prepare("SELECT id FROM stories WHERE id = ? AND status = 'exhibited'").get(id);
   if (!story) {
     return res.status(404).json({ error: "故事不存在" });
   }
@@ -561,9 +537,7 @@ router.get("/stories/:id/media", (req, res) => {
   }
 
   const media = db
-    .prepare(
-      `SELECT * FROM media_files ${whereClause} ORDER BY sort_order ASC, id ASC`,
-    )
+    .prepare(`SELECT * FROM media_files ${whereClause} ORDER BY sort_order ASC, id ASC`)
     .all(...params);
 
   res.json({ media });
@@ -595,9 +569,7 @@ router.get("/exhibitions/:slug/timeline", (req, res) => {
     .all(exhibition.id);
 
   stories.forEach((story) => {
-    story.content = story.content
-      ? story.content.substring(0, 120) + "..."
-      : "";
+    story.content = story.content ? story.content.substring(0, 120) + "..." : "";
   });
 
   const yearMap = {};
@@ -659,9 +631,7 @@ router.get("/exhibitions/:slug/map", (req, res) => {
     .all(exhibition.id);
 
   stories.forEach((story) => {
-    story.content = story.content
-      ? story.content.substring(0, 100) + "..."
-      : "";
+    story.content = story.content ? story.content.substring(0, 100) + "..." : "";
   });
 
   const provinceMap = {};
@@ -751,9 +721,7 @@ router.get("/guided-tour", (req, res) => {
     .all();
 
   fresh_stories.forEach((story) => {
-    story.content = story.content
-      ? story.content.substring(0, 100) + "..."
-      : "";
+    story.content = story.content ? story.content.substring(0, 100) + "..." : "";
   });
 
   res.json({
@@ -774,8 +742,7 @@ router.get("/exhibitions/:slug/story-sequence", (req, res) => {
 
   let orderClause = "ORDER BY es.sort_order ASC, es.id ASC";
   if (exhibition.organization_mode === "timeline") {
-    orderClause =
-      "ORDER BY es.timeline_year ASC, s.story_year ASC, es.sort_order ASC";
+    orderClause = "ORDER BY es.timeline_year ASC, s.story_year ASC, es.sort_order ASC";
   }
 
   const stories = db

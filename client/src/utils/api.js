@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: "http://localhost:3002/api",
+  baseURL: import.meta.env.DEV ? "/api" : `${window.location.origin}/api`,
   timeout: 60000,
 });
 
@@ -38,8 +38,7 @@ export const publicApi = {
   getExhibition: (slug) => api.get(`/exhibitions/${slug}`),
   getExhibitionTimeline: (slug) => api.get(`/exhibitions/${slug}/timeline`),
   getExhibitionMap: (slug) => api.get(`/exhibitions/${slug}/map`),
-  getExhibitionStorySequence: (slug) =>
-    api.get(`/exhibitions/${slug}/story-sequence`),
+  getExhibitionStorySequence: (slug) => api.get(`/exhibitions/${slug}/story-sequence`),
   getGuidedTour: () => api.get("/guided-tour"),
   getStories: (params) => api.get("/stories", { params }),
   getStory: (id) => api.get(`/stories/${id}`),
@@ -106,8 +105,7 @@ export const adminApi = {
     api.put(`/admin/exhibitions/${exhibitionId}/stories/reorder`, { order }),
   updateStoryMeta: (exhibitionId, storyId, data) =>
     api.put(`/admin/exhibitions/${exhibitionId}/stories/${storyId}/meta`, data),
-  getStoriesMeta: (exhibitionId) =>
-    api.get(`/admin/exhibitions/${exhibitionId}/stories/meta`),
+  getStoriesMeta: (exhibitionId) => api.get(`/admin/exhibitions/${exhibitionId}/stories/meta`),
   getComments: (params) => api.get("/admin/stats/comments", { params }),
   approveComment: (id) => api.put(`/admin/comments/${id}/approve`),
   deleteComment: (id) => api.delete(`/admin/comments/${id}`),

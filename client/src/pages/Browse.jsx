@@ -83,15 +83,11 @@ export default function Browse() {
     <div className="max-w-6xl mx-auto px-4 py-12">
       <div className="text-center mb-10">
         <h1 className="page-title">浏览故事</h1>
-        <p className="text-ink-light mt-2">
-          按原籍地、主题筛选，发现更多眷村故事
-        </p>
+        <p className="text-ink-light mt-2">按原籍地、主题筛选，发现更多眷村故事</p>
       </div>
 
       <div className="paper-card p-6 mb-8">
-        <h3 className="font-serif text-lg font-semibold text-brown-800 mb-4">
-          查询投稿状态
-        </h3>
+        <h3 className="font-serif text-lg font-semibold text-brown-800 mb-4">查询投稿状态</h3>
         <form onSubmit={handleQuery} className="flex gap-3 flex-wrap">
           <input
             type="text"
@@ -138,9 +134,7 @@ export default function Browse() {
         <aside className="lg:w-64 flex-shrink-0">
           <div className="paper-card p-5 sticky top-24">
             <div className="mb-6">
-              <h3 className="font-serif font-semibold text-brown-800 mb-3">
-                原籍地
-              </h3>
+              <h3 className="font-serif font-semibold text-brown-800 mb-3">原籍地</h3>
               <div className="flex flex-wrap gap-2">
                 <button
                   onClick={() => {
@@ -175,9 +169,7 @@ export default function Browse() {
             </div>
 
             <div className="mb-6">
-              <h3 className="font-serif font-semibold text-brown-800 mb-3">
-                主题
-              </h3>
+              <h3 className="font-serif font-semibold text-brown-800 mb-3">主题</h3>
               <div className="flex flex-wrap gap-2">
                 <button
                   onClick={() => {
@@ -212,9 +204,7 @@ export default function Browse() {
             </div>
 
             <div className="mb-6">
-              <h3 className="font-serif font-semibold text-brown-800 mb-3">
-                排序
-              </h3>
+              <h3 className="font-serif font-semibold text-brown-800 mb-3">排序</h3>
               <select
                 value={sort}
                 onChange={(e) => {
@@ -243,18 +233,14 @@ export default function Browse() {
         <div className="flex-1">
           <div className="flex items-center justify-between mb-6">
             <p className="text-ink-light text-sm">
-              共 <span className="font-semibold text-brown-700">{total}</span>{" "}
-              篇故事
+              共 <span className="font-semibold text-brown-700">{total}</span> 篇故事
             </p>
           </div>
 
           {loading ? (
             <div className="grid md:grid-cols-2 gap-6">
               {[1, 2, 3, 4].map((i) => (
-                <div
-                  key={i}
-                  className="paper-card animate-pulse overflow-hidden"
-                >
+                <div key={i} className="paper-card animate-pulse overflow-hidden">
                   <div className="h-2 bg-paper-dark/30" />
                   <div className="p-5 space-y-3">
                     <div className="h-5 bg-paper-dark/30 rounded w-3/4" />

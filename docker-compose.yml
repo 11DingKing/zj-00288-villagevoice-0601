@@ -1,0 +1,23 @@
+services:
+  server:
+    build: ./server
+    ports:
+      - "${SERVER_PORT:-3002}:3002"
+    volumes:
+      - server-uploads:/app/uploads
+      - server-data:/app/data
+    environment:
+      - SERVER_PORT=3002
+    restart: unless-stopped
+
+  client:
+    build: ./client
+    ports:
+      - "${CLIENT_PORT:-5173}:80"
+    depends_on:
+      - server
+    restart: unless-stopped
+
+volumes:
+  server-uploads:
+  server-data:

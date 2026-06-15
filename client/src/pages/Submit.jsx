@@ -90,14 +90,11 @@ export default function Submit() {
   const validate = () => {
     const newErrors = {};
     if (!formData.title.trim()) newErrors.title = "请输入故事标题";
-    if (!formData.storyteller_name.trim())
-      newErrors.storyteller_name = "请输入讲述人姓名";
+    if (!formData.storyteller_name.trim()) newErrors.storyteller_name = "请输入讲述人姓名";
     if (!formData.origin_province) newErrors.origin_province = "请选择原籍省份";
-    if (!formData.village_location)
-      newErrors.village_location = "请选择眷村所在地";
+    if (!formData.village_location) newErrors.village_location = "请选择眷村所在地";
     if (!formData.content.trim()) newErrors.content = "请输入故事内容";
-    if (formData.content.trim().length < 50)
-      newErrors.content = "故事内容至少50字";
+    if (formData.content.trim().length < 50) newErrors.content = "故事内容至少50字";
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -118,9 +115,7 @@ export default function Submit() {
     try {
       const data = {
         ...formData,
-        storyteller_age: formData.storyteller_age
-          ? parseInt(formData.storyteller_age)
-          : null,
+        storyteller_age: formData.storyteller_age ? parseInt(formData.storyteller_age) : null,
         story_year: formData.story_year ? parseInt(formData.story_year) : null,
         media_ids: media.map((m) => m.id),
       };
@@ -137,9 +132,7 @@ export default function Submit() {
     <div className="max-w-3xl mx-auto px-4 py-12">
       <div className="text-center mb-10">
         <h1 className="page-title">我要投稿</h1>
-        <p className="text-ink-light mt-2">
-          分享您或您身边的眷村故事，让记忆不被遗忘
-        </p>
+        <p className="text-ink-light mt-2">分享您或您身边的眷村故事，让记忆不被遗忘</p>
       </div>
 
       <div className="paper-card p-6 md:p-8">
@@ -162,9 +155,7 @@ export default function Submit() {
                   className={`form-input ${errors.title ? "border-red-400" : ""}`}
                   placeholder="给您的故事起个标题"
                 />
-                {errors.title && (
-                  <p className="text-red-500 text-sm mt-1">{errors.title}</p>
-                )}
+                {errors.title && <p className="text-red-500 text-sm mt-1">{errors.title}</p>}
               </div>
 
               <div>
@@ -180,9 +171,7 @@ export default function Submit() {
                   placeholder="请输入讲述人姓名"
                 />
                 {errors.storyteller_name && (
-                  <p className="text-red-500 text-sm mt-1">
-                    {errors.storyteller_name}
-                  </p>
+                  <p className="text-red-500 text-sm mt-1">{errors.storyteller_name}</p>
                 )}
               </div>
 
@@ -299,17 +288,13 @@ export default function Submit() {
             </div>
 
             <div className="mt-4">
-              <label className="block text-sm font-medium text-ink-light mb-2">
-                故事主题标签
-              </label>
+              <label className="block text-sm font-medium text-ink-light mb-2">故事主题标签</label>
               <div className="flex flex-wrap gap-2">
                 {THEMES.map((t) => (
                   <button
                     key={t}
                     type="button"
-                    onClick={() =>
-                      setFormData((prev) => ({ ...prev, theme: t }))
-                    }
+                    onClick={() => setFormData((prev) => ({ ...prev, theme: t }))}
                     className={`px-4 py-2 text-sm rounded-full transition-colors ${
                       formData.theme === t
                         ? "bg-sage-600 text-white"
@@ -342,9 +327,7 @@ export default function Submit() {
 
           <div>
             <div className="flex items-center justify-between mb-4 pb-2 border-b border-paper-dark/30">
-              <h2 className="text-lg font-serif font-semibold text-brown-800">
-                素材上传
-              </h2>
+              <h2 className="text-lg font-serif font-semibold text-brown-800">素材上传</h2>
               <span className="text-sm text-ink-light/70">
                 支持上传老照片、讲述录音、视频素材（单文件最大200MB）
               </span>
@@ -354,9 +337,7 @@ export default function Submit() {
             </p>
             <MediaUploader media={media} onMediaChange={setMedia} />
             {media.length > 0 && (
-              <div className="mt-3 text-sm text-sage-700">
-                ✓ 已上传 {media.length} 个素材
-              </div>
+              <div className="mt-3 text-sm text-sage-700">✓ 已上传 {media.length} 个素材</div>
             )}
           </div>
 

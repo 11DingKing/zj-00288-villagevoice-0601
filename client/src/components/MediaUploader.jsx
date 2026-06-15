@@ -12,12 +12,7 @@ function formatFileSize(bytes) {
 function getFileIcon(type) {
   if (type === "image") {
     return (
-      <svg
-        className="w-5 h-5 text-brown-600"
-        fill="none"
-        stroke="currentColor"
-        viewBox="0 0 24 24"
-      >
+      <svg className="w-5 h-5 text-brown-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -29,12 +24,7 @@ function getFileIcon(type) {
   }
   if (type === "audio") {
     return (
-      <svg
-        className="w-5 h-5 text-sage-600"
-        fill="none"
-        stroke="currentColor"
-        viewBox="0 0 24 24"
-      >
+      <svg className="w-5 h-5 text-sage-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -62,12 +52,7 @@ function getFileIcon(type) {
     );
   }
   return (
-    <svg
-      className="w-5 h-5 text-gray-500"
-      fill="none"
-      stroke="currentColor"
-      viewBox="0 0 24 24"
-    >
+    <svg className="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -164,12 +149,7 @@ export default function MediaUploader({
           }`}
         >
           {selected.includes(item.id) && (
-            <svg
-              className="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -185,12 +165,7 @@ export default function MediaUploader({
         onClick={() => handleRemove(item.id)}
         className="absolute top-2 right-2 z-10 w-7 h-7 rounded-full bg-white/80 text-red-500 hover:bg-red-500 hover:text-white opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center shadow-sm"
       >
-        <svg
-          className="w-4 h-4"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
+        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -231,23 +206,14 @@ export default function MediaUploader({
         )}
       </div>
       <div className="p-2 border-t border-paper-dark/20">
-        <p
-          className="text-xs text-ink truncate"
-          title={item.original_name || item.filename}
-        >
+        <p className="text-xs text-ink truncate" title={item.original_name || item.filename}>
           {item.original_name || item.filename}
         </p>
         <div className="flex items-center justify-between mt-1">
           <span className="text-[10px] text-ink-light/70">
-            {item.type === "image"
-              ? "图片"
-              : item.type === "audio"
-                ? "音频"
-                : "视频"}
+            {item.type === "image" ? "图片" : item.type === "audio" ? "音频" : "视频"}
           </span>
-          <span className="text-[10px] text-ink-light/70">
-            {formatFileSize(item.size)}
-          </span>
+          <span className="text-[10px] text-ink-light/70">{formatFileSize(item.size)}</span>
         </div>
       </div>
     </div>

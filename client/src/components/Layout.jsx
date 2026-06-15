@@ -24,14 +24,10 @@ export default function Layout() {
           <div className="flex items-center justify-between">
             <Link to="/" className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-paper-light flex items-center justify-center">
-                <span className="text-brown-800 font-serif text-xl font-bold">
-                  村
-                </span>
+                <span className="text-brown-800 font-serif text-xl font-bold">村</span>
               </div>
               <div>
-                <h1 className="text-xl md:text-2xl font-serif font-semibold tracking-wide">
-                  村声
-                </h1>
+                <h1 className="text-xl md:text-2xl font-serif font-semibold tracking-wide">村声</h1>
                 <p className="text-xs text-paper-light/70">赣台眷村口述史</p>
               </div>
             </Link>
@@ -56,12 +52,7 @@ export default function Layout() {
               className="md:hidden p-2 text-paper-light"
               onClick={() => setMenuOpen(!menuOpen)}
             >
-              <svg
-                className="w-6 h-6"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 {menuOpen ? (
                   <path
                     strokeLinecap="round"
@@ -112,49 +103,34 @@ export default function Layout() {
         <div className="max-w-6xl mx-auto px-4 py-8">
           <div className="grid md:grid-cols-3 gap-8">
             <div>
-              <h3 className="text-paper-light font-serif text-lg mb-3">
-                关于村声
-              </h3>
+              <h3 className="text-paper-light font-serif text-lg mb-3">关于村声</h3>
               <p className="text-sm leading-relaxed">
                 村声是一个面向台湾眷村与江西原籍群体的口述史征集与数字展览平台，
                 记录正在消散的历史记忆。
               </p>
             </div>
             <div>
-              <h3 className="text-paper-light font-serif text-lg mb-3">
-                快速链接
-              </h3>
+              <h3 className="text-paper-light font-serif text-lg mb-3">快速链接</h3>
               <ul className="text-sm space-y-2">
                 <li>
-                  <Link
-                    to="/exhibitions"
-                    className="hover:text-paper-light transition-colors"
-                  >
+                  <Link to="/exhibitions" className="hover:text-paper-light transition-colors">
                     主题展览
                   </Link>
                 </li>
                 <li>
-                  <Link
-                    to="/browse"
-                    className="hover:text-paper-light transition-colors"
-                  >
+                  <Link to="/browse" className="hover:text-paper-light transition-colors">
                     浏览故事
                   </Link>
                 </li>
                 <li>
-                  <Link
-                    to="/submit"
-                    className="hover:text-paper-light transition-colors"
-                  >
+                  <Link to="/submit" className="hover:text-paper-light transition-colors">
                     我要投稿
                   </Link>
                 </li>
               </ul>
             </div>
             <div>
-              <h3 className="text-paper-light font-serif text-lg mb-3">
-                联系我们
-              </h3>
+              <h3 className="text-paper-light font-serif text-lg mb-3">联系我们</h3>
               <p className="text-sm">
                 如有任何问题或建议，欢迎通过投稿页面的联系方式与我们取得联系。
               </p>

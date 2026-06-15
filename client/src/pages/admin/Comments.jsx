@@ -49,9 +49,7 @@ export default function AdminComments() {
 
   return (
     <div>
-      <h1 className="text-2xl font-serif font-bold text-sage-800 mb-6">
-        留言管理
-      </h1>
+      <h1 className="text-2xl font-serif font-bold text-sage-800 mb-6">留言管理</h1>
 
       <div className="bg-white rounded-lg shadow-sm overflow-hidden">
         <table className="w-full">
@@ -80,10 +78,7 @@ export default function AdminComments() {
           <tbody className="divide-y divide-gray-100">
             {loading ? (
               <tr>
-                <td
-                  colSpan="6"
-                  className="px-4 py-12 text-center text-gray-400"
-                >
+                <td colSpan="6" className="px-4 py-12 text-center text-gray-400">
                   加载中...
                 </td>
               </tr>
@@ -91,13 +86,9 @@ export default function AdminComments() {
               comments.map((comment) => (
                 <tr key={comment.id} className="hover:bg-gray-50">
                   <td className="px-4 py-3">
-                    <p className="text-sm text-gray-800 line-clamp-2">
-                      {comment.content}
-                    </p>
+                    <p className="text-sm text-gray-800 line-clamp-2">{comment.content}</p>
                   </td>
-                  <td className="px-4 py-3 text-sm text-gray-600">
-                    {comment.author_name}
-                  </td>
+                  <td className="px-4 py-3 text-sm text-gray-600">{comment.author_name}</td>
                   <td className="px-4 py-3">
                     <Link
                       to={`/admin/stories/${comment.story_id}`}
@@ -140,10 +131,7 @@ export default function AdminComments() {
               ))
             ) : (
               <tr>
-                <td
-                  colSpan="6"
-                  className="px-4 py-12 text-center text-gray-400"
-                >
+                <td colSpan="6" className="px-4 py-12 text-center text-gray-400">
                   暂无留言
                 </td>
               </tr>

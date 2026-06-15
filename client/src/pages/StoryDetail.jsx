@@ -84,13 +84,9 @@ export default function StoryDetail() {
   const videos = media.filter((m) => m.type === "video");
 
   const prevStory = seqIndex > 0 ? sequence[seqIndex - 1] : null;
-  const nextStory =
-    seqIndex >= 0 && seqIndex < sequence.length - 1
-      ? sequence[seqIndex + 1]
-      : null;
+  const nextStory = seqIndex >= 0 && seqIndex < sequence.length - 1 ? sequence[seqIndex + 1] : null;
 
-  const buildLink = (s) =>
-    fromSlug ? `/story/${s.id}?from=${fromSlug}` : `/story/${s.id}`;
+  const buildLink = (s) => (fromSlug ? `/story/${s.id}?from=${fromSlug}` : `/story/${s.id}`);
 
   if (loading) {
     return (
@@ -112,10 +108,7 @@ export default function StoryDetail() {
     return (
       <div className="max-w-3xl mx-auto px-4 py-12 text-center">
         <p className="text-ink-light">故事不存在</p>
-        <Link
-          to="/browse"
-          className="text-brown-700 hover:underline mt-4 inline-block"
-        >
+        <Link to="/browse" className="text-brown-700 hover:underline mt-4 inline-block">
           返回浏览
         </Link>
       </div>
@@ -147,9 +140,7 @@ export default function StoryDetail() {
                 </svg>
                 <div className="min-w-0">
                   <p className="text-xs text-ink-light/70">上一篇</p>
-                  <p className="text-sm font-medium truncate">
-                    {prevStory.title}
-                  </p>
+                  <p className="text-sm font-medium truncate">{prevStory.title}</p>
                 </div>
               </Link>
             ) : (
@@ -177,9 +168,7 @@ export default function StoryDetail() {
               >
                 <div className="min-w-0">
                   <p className="text-xs text-ink-light/70">下一篇</p>
-                  <p className="text-sm font-medium truncate">
-                    {nextStory.title}
-                  </p>
+                  <p className="text-sm font-medium truncate">{nextStory.title}</p>
                 </div>
                 <svg
                   className="w-5 h-5 group-hover:translate-x-1 transition-transform"
@@ -207,12 +196,7 @@ export default function StoryDetail() {
           to="/browse"
           className="inline-flex items-center gap-1 text-brown-700 hover:text-brown-900 text-sm mb-6"
         >
-          <svg
-            className="w-4 h-4"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -235,14 +219,10 @@ export default function StoryDetail() {
             {story.village_name ? `·${story.village_name}` : ""}
           </span>
           {story.theme && (
-            <span className="tag bg-terracotta-500/10 text-terracotta-600">
-              {story.theme}
-            </span>
+            <span className="tag bg-terracotta-500/10 text-terracotta-600">{story.theme}</span>
           )}
           {story.story_year && (
-            <span className="tag bg-blue-100 text-blue-700">
-              {story.story_year}年代
-            </span>
+            <span className="tag bg-blue-100 text-blue-700">{story.story_year}年代</span>
           )}
         </div>
 
@@ -252,12 +232,7 @@ export default function StoryDetail() {
 
         <div className="flex flex-wrap items-center gap-4 text-sm text-ink-light pb-6 border-b border-paper-dark/30 mb-8">
           <span className="flex items-center gap-1">
-            <svg
-              className="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -269,12 +244,7 @@ export default function StoryDetail() {
             {story.storyteller_age && `（${story.storyteller_age}岁）`}
           </span>
           <span className="flex items-center gap-1">
-            <svg
-              className="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -292,12 +262,7 @@ export default function StoryDetail() {
           </span>
           {story.published_at && (
             <span className="flex items-center gap-1">
-              <svg
-                className="w-4 h-4"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -313,12 +278,7 @@ export default function StoryDetail() {
         {audios.length > 0 && (
           <div className="mb-8">
             <h3 className="text-sm font-serif font-semibold text-sage-700 mb-3 flex items-center gap-2">
-              <svg
-                className="w-5 h-5"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -330,10 +290,7 @@ export default function StoryDetail() {
             </h3>
             <div className="space-y-3">
               {audios.map((m) => (
-                <div
-                  key={m.id}
-                  className="p-4 bg-sage-50 border border-sage-200 rounded-xl"
-                >
+                <div key={m.id} className="p-4 bg-sage-50 border border-sage-200 rounded-xl">
                   <p className="text-sm text-sage-800 font-medium mb-2 truncate">
                     {m.original_name || m.filename}
                     {m.description && (
@@ -342,11 +299,7 @@ export default function StoryDetail() {
                       </span>
                     )}
                   </p>
-                  <audio
-                    controls
-                    src={`http://localhost:3002${m.url}`}
-                    className="w-full"
-                  />
+                  <audio controls src={`http://localhost:3002${m.url}`} className="w-full" />
                 </div>
               ))}
             </div>
@@ -356,12 +309,7 @@ export default function StoryDetail() {
         {videos.length > 0 && (
           <div className="mb-8">
             <h3 className="text-sm font-serif font-semibold text-terracotta-700 mb-3 flex items-center gap-2">
-              <svg
-                className="w-5 h-5"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -377,18 +325,12 @@ export default function StoryDetail() {
                   key={m.id}
                   className="overflow-hidden rounded-xl border border-terracotta-200 bg-terracotta-50"
                 >
-                  <video
-                    controls
-                    src={`http://localhost:3002${m.url}`}
-                    className="w-full"
-                  />
+                  <video controls src={`http://localhost:3002${m.url}`} className="w-full" />
                   {(m.original_name || m.description) && (
                     <p className="text-sm text-terracotta-800 p-3">
                       {m.original_name}
                       {m.description && (
-                        <span className="text-xs text-terracotta-600 ml-2">
-                          — {m.description}
-                        </span>
+                        <span className="text-xs text-terracotta-600 ml-2">— {m.description}</span>
                       )}
                     </p>
                   )}
@@ -407,12 +349,7 @@ export default function StoryDetail() {
         {images.length > 0 && (
           <div className="mb-8">
             <h3 className="text-sm font-serif font-semibold text-brown-700 mb-4 flex items-center gap-2">
-              <svg
-                className="w-5 h-5"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -426,9 +363,7 @@ export default function StoryDetail() {
               {images.map((m) => (
                 <figure
                   key={m.id}
-                  onClick={() =>
-                    setPreviewImage(`http://localhost:3002${m.url}`)
-                  }
+                  onClick={() => setPreviewImage(`http://localhost:3002${m.url}`)}
                   className="group cursor-pointer overflow-hidden rounded-lg border-2 border-paper-dark/20 hover:border-brown-400 transition-all bg-white shadow-sm hover:shadow-md"
                 >
                   <div className="aspect-[4/3] overflow-hidden bg-paper-dark/10">
@@ -442,9 +377,7 @@ export default function StoryDetail() {
                     <figcaption className="p-2 text-xs text-ink-light border-t border-paper-dark/20">
                       <p className="truncate">{m.original_name}</p>
                       {m.description && (
-                        <p className="text-brown-700 mt-1 line-clamp-2">
-                          {m.description}
-                        </p>
+                        <p className="text-brown-700 mt-1 line-clamp-2">{m.description}</p>
                       )}
                       {m.size && (
                         <p className="text-[10px] text-ink-light/60 mt-1">
@@ -462,12 +395,7 @@ export default function StoryDetail() {
         {story.research_notes && (
           <div className="mt-6 p-5 bg-sage-50 border-l-4 border-sage-500 rounded-r-lg">
             <h4 className="font-serif font-semibold text-sage-700 mb-2 flex items-center gap-2">
-              <svg
-                className="w-5 h-5"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -525,9 +453,7 @@ export default function StoryDetail() {
             <span>{liked ? "已点赞" : "点赞"}</span>
             <span className="font-medium">{story.likes}</span>
           </button>
-          <div className="text-sm text-ink-light/70">
-            投稿编号：{story.submission_number}
-          </div>
+          <div className="text-sm text-ink-light/70">投稿编号：{story.submission_number}</div>
         </div>
       </article>
 
@@ -554,12 +480,8 @@ export default function StoryDetail() {
                 </svg>
                 上一篇 · 第 {seqIndex} 篇
               </p>
-              <p className="text-sm font-medium text-brown-800 line-clamp-2">
-                {prevStory.title}
-              </p>
-              <p className="text-xs text-ink-light/60 mt-1">
-                {prevStory.storyteller_name}
-              </p>
+              <p className="text-sm font-medium text-brown-800 line-clamp-2">{prevStory.title}</p>
+              <p className="text-xs text-ink-light/60 mt-1">{prevStory.storyteller_name}</p>
             </Link>
           ) : (
             <div />
@@ -585,12 +507,8 @@ export default function StoryDetail() {
                   />
                 </svg>
               </p>
-              <p className="text-sm font-medium text-brown-800 line-clamp-2">
-                {nextStory.title}
-              </p>
-              <p className="text-xs text-ink-light/60 mt-1">
-                {nextStory.storyteller_name}
-              </p>
+              <p className="text-sm font-medium text-brown-800 line-clamp-2">{nextStory.title}</p>
+              <p className="text-xs text-ink-light/60 mt-1">{nextStory.storyteller_name}</p>
             </Link>
           ) : (
             <div />
@@ -624,9 +542,7 @@ export default function StoryDetail() {
             <label className="form-label text-sm">留言</label>
             <textarea
               value={commentForm.content}
-              onChange={(e) =>
-                setCommentForm((prev) => ({ ...prev, content: e.target.value }))
-              }
+              onChange={(e) => setCommentForm((prev) => ({ ...prev, content: e.target.value }))}
               className="form-input h-24 resize-none text-sm"
               placeholder="写下你的感受..."
             />
@@ -651,23 +567,17 @@ export default function StoryDetail() {
                     {comment.author_name.charAt(0)}
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-ink">
-                      {comment.author_name}
-                    </p>
+                    <p className="text-sm font-medium text-ink">{comment.author_name}</p>
                     <p className="text-xs text-ink-light/60">
                       {new Date(comment.created_at).toLocaleString("zh-CN")}
                     </p>
                   </div>
                 </div>
-                <p className="text-sm text-ink-light pl-10 leading-relaxed">
-                  {comment.content}
-                </p>
+                <p className="text-sm text-ink-light pl-10 leading-relaxed">{comment.content}</p>
               </div>
             ))
           ) : (
-            <p className="text-center text-ink-light/60 py-8">
-              暂无留言，来抢沙发吧～
-            </p>
+            <p className="text-center text-ink-light/60 py-8">暂无留言，来抢沙发吧～</p>
           )}
         </div>
       </section>
@@ -681,12 +591,7 @@ export default function StoryDetail() {
             className="absolute top-4 right-4 text-white/80 hover:text-white p-2"
             onClick={() => setPreviewImage(null)}
           >
-            <svg
-              className="w-8 h-8"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
+            <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"

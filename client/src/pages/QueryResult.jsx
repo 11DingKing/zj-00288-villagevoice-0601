@@ -36,9 +36,7 @@ export default function QueryResult() {
     <div className="max-w-xl mx-auto px-4 py-16">
       <div className="text-center mb-10">
         <h1 className="page-title">投稿查询</h1>
-        <p className="text-ink-light mt-2">
-          输入投稿编号，查询您的稿件审核状态
-        </p>
+        <p className="text-ink-light mt-2">输入投稿编号，查询您的稿件审核状态</p>
       </div>
 
       <div className="paper-card p-8">
@@ -88,9 +86,7 @@ export default function QueryResult() {
                   <div className="space-y-3">
                     <div className="flex justify-between">
                       <span className="text-ink-light">投稿编号</span>
-                      <span className="font-medium">
-                        {result.submission_number}
-                      </span>
+                      <span className="font-medium">{result.submission_number}</span>
                     </div>
                     <div className="flex justify-between items-center">
                       <span className="text-ink-light">当前状态</span>
@@ -102,9 +98,7 @@ export default function QueryResult() {
                     </div>
                     <div className="flex justify-between">
                       <span className="text-ink-light">投稿时间</span>
-                      <span>
-                        {new Date(result.created_at).toLocaleString("zh-CN")}
-                      </span>
+                      <span>{new Date(result.created_at).toLocaleString("zh-CN")}</span>
                     </div>
                   </div>
 

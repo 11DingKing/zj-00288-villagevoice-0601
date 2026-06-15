@@ -87,9 +87,7 @@ export default function AdminExhibitions() {
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-serif font-bold text-sage-800">
-          展区管理
-        </h1>
+        <h1 className="text-2xl font-serif font-bold text-sage-800">展区管理</h1>
         <button
           onClick={() => setShowModal(true)}
           className="px-4 py-2 text-sm bg-sage-600 text-white rounded-md hover:bg-sage-700"
@@ -101,28 +99,18 @@ export default function AdminExhibitions() {
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
         {loading ? (
           [1, 2, 3].map((i) => (
-            <div
-              key={i}
-              className="bg-white rounded-lg shadow-sm h-40 animate-pulse"
-            />
+            <div key={i} className="bg-white rounded-lg shadow-sm h-40 animate-pulse" />
           ))
         ) : exhibitions.length > 0 ? (
           exhibitions.map((exhibition) => (
-            <div
-              key={exhibition.id}
-              className="bg-white rounded-lg shadow-sm overflow-hidden"
-            >
+            <div key={exhibition.id} className="bg-white rounded-lg shadow-sm overflow-hidden">
               <div
                 className="h-20 flex items-center justify-center relative"
                 style={{ backgroundColor: exhibition.cover_color }}
               >
                 <div className="text-white text-center">
-                  <h3 className="font-serif font-semibold">
-                    {exhibition.name}
-                  </h3>
-                  <p className="text-xs text-white/70">
-                    {exhibition.story_count} 篇故事
-                  </p>
+                  <h3 className="font-serif font-semibold">{exhibition.name}</h3>
+                  <p className="text-xs text-white/70">{exhibition.story_count} 篇故事</p>
                 </div>
                 {!exhibition.is_active && (
                   <div className="absolute top-2 right-2 px-2 py-0.5 bg-black/50 text-white text-xs rounded">
@@ -171,14 +159,10 @@ export default function AdminExhibitions() {
       {showModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-lg max-w-md w-full p-6 max-h-[90vh] overflow-y-auto">
-            <h3 className="text-lg font-semibold text-gray-800 mb-4">
-              新建展区
-            </h3>
+            <h3 className="text-lg font-semibold text-gray-800 mb-4">新建展区</h3>
             <form onSubmit={handleCreate} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  展区名称 *
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">展区名称 *</label>
                 <input
                   type="text"
                   value={newExhibition.name}
@@ -209,14 +193,10 @@ export default function AdminExhibitions() {
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:border-sage-500 focus:outline-none"
                   placeholder="如：hometown-memory"
                 />
-                <p className="text-xs text-gray-400 mt-1">
-                  用于URL，英文/数字/短横线
-                </p>
+                <p className="text-xs text-gray-400 mt-1">用于URL，英文/数字/短横线</p>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  展区描述
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">展区描述</label>
                 <textarea
                   value={newExhibition.description}
                   onChange={(e) =>
@@ -231,9 +211,7 @@ export default function AdminExhibitions() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  展区导语
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">展区导语</label>
                 <textarea
                   value={newExhibition.intro_text}
                   onChange={(e) =>
@@ -249,9 +227,7 @@ export default function AdminExhibitions() {
               </div>
               <div className="flex gap-4">
                 <div className="flex-1">
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    封面颜色
-                  </label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">封面颜色</label>
                   <input
                     type="color"
                     value={newExhibition.cover_color}
@@ -265,9 +241,7 @@ export default function AdminExhibitions() {
                   />
                 </div>
                 <div className="flex-1">
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    排序
-                  </label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">排序</label>
                   <input
                     type="number"
                     value={newExhibition.sort_order}

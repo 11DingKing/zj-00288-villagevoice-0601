@@ -12,9 +12,7 @@ router.post("/login", (req, res) => {
     return res.status(400).json({ error: "请输入用户名和密码" });
   }
 
-  const editor = db
-    .prepare("SELECT * FROM editors WHERE username = ?")
-    .get(username);
+  const editor = db.prepare("SELECT * FROM editors WHERE username = ?").get(username);
   if (!editor) {
     return res.status(401).json({ error: "用户名或密码错误" });
   }
@@ -32,14 +30,7 @@ router.post("/login", (req, res) => {
 });
 
 router.get("/stories", authMiddleware, (req, res) => {
-  const {
-    status,
-    origin_province,
-    theme,
-    search,
-    page = 1,
-    limit = 20,
-  } = req.query;
+  const { status, origin_province, theme, search, page = 1, limit = 20 } = req.query;
   const offset = (page - 1) * limit;
 
   let whereClause = "WHERE 1=1";
@@ -63,9 +54,7 @@ router.get("/stories", authMiddleware, (req, res) => {
     params.search = `%${search}%`;
   }
 
-  const countStmt = db.prepare(
-    `SELECT COUNT(*) as total FROM stories ${whereClause}`,
-  );
+  const countStmt = db.prepare(`SELECT COUNT(*) as total FROM stories ${whereClause}`);
   const { total } = countStmt.get(params);
 
   const stmt = db.prepare(`
@@ -184,9 +173,7 @@ router.get("/exhibitions", authMiddleware, (req, res) => {
 
 router.get("/exhibitions/:id", authMiddleware, (req, res) => {
   const { id } = req.params;
-  const exhibition = db
-    .prepare("SELECT * FROM exhibitions WHERE id = ?")
-    .get(id);
+  const exhibition = db.prepare("SELECT * FROM exhibitions WHERE id = ?").get(id);
 
   if (!exhibition) {
     return res.status(404).json({ error: "展区不存在" });
@@ -209,16 +196,13 @@ router.get("/exhibitions/:id", authMiddleware, (req, res) => {
 });
 
 router.post("/exhibitions", authMiddleware, (req, res) => {
-  const { name, slug, description, intro_text, cover_color, sort_order } =
-    req.body;
+  const { name, slug, description, intro_text, cover_color, sort_order } = req.body;
 
   if (!name || !slug) {
     return res.status(400).json({ error: "请填写展区名称和标识" });
   }
 
-  const existing = db
-    .prepare("SELECT id FROM exhibitions WHERE slug = ?")
-    .get(slug);
+  const existing = db.prepare("SELECT id FROM exhibitions WHERE slug = ?").get(slug);
   if (existing) {
     return res.status(400).json({ error: "该标识已存在" });
   }
@@ -239,27 +223,15 @@ router.post("/exhibitions", authMiddleware, (req, res) => {
       sort_order || 0,
     );
 
-  const exhibition = db
-    .prepare("SELECT * FROM exhibitions WHERE id = ?")
-    .get(info.lastInsertRowid);
+  const exhibition = db.prepare("SELECT * FROM exhibitions WHERE id = ?").get(info.lastInsertRowid);
   res.json(exhibition);
 });
 
 router.put("/exhibitions/:id", authMiddleware, (req, res) => {
   const { id } = req.params;
-  const {
-    name,
-    slug,
-    description,
-    intro_text,
-    cover_color,
-    sort_order,
-    is_active,
-  } = req.body;
+  const { name, slug, description, intro_text, cover_color, sort_order, is_active } = req.body;
 
-  const exhibition = db
-    .prepare("SELECT * FROM exhibitions WHERE id = ?")
-    .get(id);
+  const exhibition = db.prepare("SELECT * FROM exhibitions WHERE id = ?").get(id);
   if (!exhibition) {
     return res.status(404).json({ error: "展区不存在" });
   }
@@ -300,9 +272,7 @@ router.post("/exhibitions/:id/stories", authMiddleware, (req, res) => {
     return res.status(400).json({ error: "请选择故事" });
   }
 
-  const exhibition = db
-    .prepare("SELECT * FROM exhibitions WHERE id = ?")
-    .get(id);
+  const exhibition = db.prepare("SELECT * FROM exhibitions WHERE id = ?").get(id);
   const story = db.prepare("SELECT * FROM stories WHERE id = ?").get(story_id);
 
   if (!exhibition || !story) {
@@ -323,17 +293,14 @@ router.post("/exhibitions/:id/stories", authMiddleware, (req, res) => {
   res.json({ message: "添加成功" });
 });
 
-router.delete(
-  "/exhibitions/:id/stories/:storyId",
-  authMiddleware,
-  (req, res) => {
-    const { id, storyId } = req.params;
-    db.prepare(
-      "DELETE FROM exhibition_stories WHERE exhibition_id = ? AND story_id = ?",
-    ).run(id, storyId);
-    res.json({ message: "移除成功" });
-  },
-);
+router.delete("/exhibitions/:id/stories/:storyId", authMiddleware, (req, res) => {
+  const { id, storyId } = req.params;
+  db.prepare("DELETE FROM exhibition_stories WHERE exhibition_id = ? AND story_id = ?").run(
+    id,
+    storyId,
+  );
+  res.json({ message: "移除成功" });
+});
 
 router.put("/exhibitions/:id/stories/reorder", authMiddleware, (req, res) => {
   const { id } = req.params;
@@ -359,9 +326,7 @@ router.put("/exhibitions/:id/stories/reorder", authMiddleware, (req, res) => {
 });
 
 router.get("/stats/dashboard", authMiddleware, (req, res) => {
-  const totalStories = db
-    .prepare("SELECT COUNT(*) as count FROM stories")
-    .get().count;
+  const totalStories = db.prepare("SELECT COUNT(*) as count FROM stories").get().count;
   const pendingStories = db
     .prepare("SELECT COUNT(*) as count FROM stories WHERE status = 'pending'")
     .get().count;
@@ -374,15 +339,9 @@ router.get("/stats/dashboard", authMiddleware, (req, res) => {
   const removedStories = db
     .prepare("SELECT COUNT(*) as count FROM stories WHERE status = 'removed'")
     .get().count;
-  const totalExhibitions = db
-    .prepare("SELECT COUNT(*) as count FROM exhibitions")
-    .get().count;
-  const totalViews = db
-    .prepare("SELECT COALESCE(SUM(views), 0) as total FROM stories")
-    .get().total;
-  const totalLikes = db
-    .prepare("SELECT COALESCE(SUM(likes), 0) as total FROM stories")
-    .get().total;
+  const totalExhibitions = db.prepare("SELECT COUNT(*) as count FROM exhibitions").get().count;
+  const totalViews = db.prepare("SELECT COALESCE(SUM(views), 0) as total FROM stories").get().total;
+  const totalLikes = db.prepare("SELECT COALESCE(SUM(likes), 0) as total FROM stories").get().total;
 
   const byProvince = db
     .prepare(
@@ -401,9 +360,7 @@ router.get("/stats/dashboard", authMiddleware, (req, res) => {
 
   byProvince.forEach((item) => {
     item.exhibition_rate =
-      item.total_count > 0
-        ? Math.round((item.exhibited_count / item.total_count) * 100)
-        : 0;
+      item.total_count > 0 ? Math.round((item.exhibited_count / item.total_count) * 100) : 0;
   });
 
   const byTheme = db
@@ -424,9 +381,7 @@ router.get("/stats/dashboard", authMiddleware, (req, res) => {
 
   byTheme.forEach((item) => {
     item.exhibition_rate =
-      item.total_count > 0
-        ? Math.round((item.exhibited_count / item.total_count) * 100)
-        : 0;
+      item.total_count > 0 ? Math.round((item.exhibited_count / item.total_count) * 100) : 0;
   });
 
   const recentStories = db
@@ -490,9 +445,7 @@ router.get("/stats/by-province", authMiddleware, (req, res) => {
 
   data.forEach((item) => {
     item.exhibition_rate =
-      item.total_count > 0
-        ? Math.round((item.exhibited_count / item.total_count) * 100)
-        : 0;
+      item.total_count > 0 ? Math.round((item.exhibited_count / item.total_count) * 100) : 0;
   });
 
   res.json({ data });
@@ -519,9 +472,7 @@ router.get("/stats/by-theme", authMiddleware, (req, res) => {
 
   data.forEach((item) => {
     item.exhibition_rate =
-      item.total_count > 0
-        ? Math.round((item.exhibited_count / item.total_count) * 100)
-        : 0;
+      item.total_count > 0 ? Math.round((item.exhibited_count / item.total_count) * 100) : 0;
   });
 
   res.json({ data });
@@ -563,84 +514,76 @@ router.delete("/comments/:id", authMiddleware, (req, res) => {
 router.get("/stories/:id/media", authMiddleware, (req, res) => {
   const { id } = req.params;
   const media = db
-    .prepare(
-      `SELECT * FROM media_files WHERE story_id = ? ORDER BY sort_order ASC, id ASC`,
-    )
+    .prepare(`SELECT * FROM media_files WHERE story_id = ? ORDER BY sort_order ASC, id ASC`)
     .all(id);
   res.json({ media });
 });
 
-router.post(
-  "/stories/:id/media",
-  authMiddleware,
-  upload.array("files", 20),
-  (req, res) => {
-    try {
-      const { id } = req.params;
-      const story = db.prepare("SELECT id FROM stories WHERE id = ?").get(id);
-      if (!story) {
-        return res.status(404).json({ error: "故事不存在" });
-      }
+router.post("/stories/:id/media", authMiddleware, upload.array("files", 20), (req, res) => {
+  try {
+    const { id } = req.params;
+    const story = db.prepare("SELECT id FROM stories WHERE id = ?").get(id);
+    if (!story) {
+      return res.status(404).json({ error: "故事不存在" });
+    }
 
-      const files = req.files || [];
-      if (!files.length) {
-        return res.status(400).json({ error: "没有上传文件" });
-      }
+    const files = req.files || [];
+    if (!files.length) {
+      return res.status(400).json({ error: "没有上传文件" });
+    }
 
-      const existingCount = db
-        .prepare(
-          "SELECT COALESCE(MAX(sort_order), -1) as max_order FROM media_files WHERE story_id = ?",
-        )
-        .get(id).max_order;
+    const existingCount = db
+      .prepare(
+        "SELECT COALESCE(MAX(sort_order), -1) as max_order FROM media_files WHERE story_id = ?",
+      )
+      .get(id).max_order;
 
-      const getMediaType = (mimetype) => {
-        if (mimetype.startsWith("image/")) return "image";
-        if (mimetype.startsWith("audio/")) return "audio";
-        if (mimetype.startsWith("video/")) return "video";
-        return "other";
-      };
+    const getMediaType = (mimetype) => {
+      if (mimetype.startsWith("image/")) return "image";
+      if (mimetype.startsWith("audio/")) return "audio";
+      if (mimetype.startsWith("video/")) return "video";
+      return "other";
+    };
 
-      const mediaRecords = [];
-      const stmt = db.prepare(`
+    const mediaRecords = [];
+    const stmt = db.prepare(`
       INSERT INTO media_files (story_id, type, url, filename, original_name, size, description, sort_order)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
     `);
 
-      files.forEach((file, index) => {
-        const type = getMediaType(file.mimetype);
-        const subDir =
-          type === "image" ? "images" : type === "audio" ? "audio" : "video";
-        const url = `/uploads/${subDir}/${file.filename}`;
-        const info = stmt.run(
-          Number(id),
-          type,
-          url,
-          file.filename,
-          file.originalname,
-          file.size,
-          "",
-          existingCount + 1 + index,
-        );
-        mediaRecords.push({
-          id: info.lastInsertRowid,
-          story_id: Number(id),
-          type,
-          url,
-          filename: file.filename,
-          original_name: file.originalname,
-          size: file.size,
-          is_selected: 1,
-          sort_order: existingCount + 1 + index,
-        });
+    files.forEach((file, index) => {
+      const type = getMediaType(file.mimetype);
+      const subDir = type === "image" ? "images" : type === "audio" ? "audio" : "video";
+      const url = `/uploads/${subDir}/${file.filename}`;
+      const info = stmt.run(
+        Number(id),
+        type,
+        url,
+        file.filename,
+        file.originalname,
+        file.size,
+        "",
+        existingCount + 1 + index,
+      );
+      mediaRecords.push({
+        id: info.lastInsertRowid,
+        story_id: Number(id),
+        type,
+        url,
+        filename: file.filename,
+        original_name: file.originalname,
+        size: file.size,
+        is_selected: 1,
+        sort_order: existingCount + 1 + index,
       });
+    });
 
-      res.json({ media: mediaRecords, message: "上传成功" });
-    } catch (err) {
-      console.error("上传失败:", err);
-      res.status(500).json({ error: err.message || "上传失败" });
-    }
-  },
-);
+    res.json({ media: mediaRecords, message: "上传成功" });
+  } catch (err) {
+    console.error("上传失败:", err);
+    res.status(500).json({ error: err.message || "上传失败" });
+  }
+});
 
 router.put("/media/:id", authMiddleware, (req, res) => {
   const { id } = req.params;
@@ -672,9 +615,7 @@ router.put("/stories/:id/media/batch-select", authMiddleware, (req, res) => {
     return res.status(400).json({ error: "参数格式错误" });
   }
 
-  db.prepare("UPDATE media_files SET is_selected = 0 WHERE story_id = ?").run(
-    id,
-  );
+  db.prepare("UPDATE media_files SET is_selected = 0 WHERE story_id = ?").run(id);
 
   if (selected_ids.length > 0) {
     const placeholders = selected_ids.map(() => "?").join(",");
@@ -684,9 +625,7 @@ router.put("/stories/:id/media/batch-select", authMiddleware, (req, res) => {
   }
 
   const media = db
-    .prepare(
-      `SELECT * FROM media_files WHERE story_id = ? ORDER BY sort_order ASC, id ASC`,
-    )
+    .prepare(`SELECT * FROM media_files WHERE story_id = ? ORDER BY sort_order ASC, id ASC`)
     .all(id);
   res.json({ media });
 });
@@ -722,9 +661,7 @@ router.put("/exhibitions/:id/organization", authMiddleware, (req, res) => {
     return res.status(400).json({ error: "无效的组织模式" });
   }
 
-  const exhibition = db
-    .prepare("SELECT * FROM exhibitions WHERE id = ?")
-    .get(id);
+  const exhibition = db.prepare("SELECT * FROM exhibitions WHERE id = ?").get(id);
   if (!exhibition) {
     return res.status(404).json({ error: "展区不存在" });
   }
@@ -737,43 +674,35 @@ router.put("/exhibitions/:id/organization", authMiddleware, (req, res) => {
   res.json(updated);
 });
 
-router.put(
-  "/exhibitions/:id/stories/:storyId/meta",
-  authMiddleware,
-  (req, res) => {
-    const { id, storyId } = req.params;
-    const { timeline_year, map_lat, map_lng, sort_order } = req.body;
+router.put("/exhibitions/:id/stories/:storyId/meta", authMiddleware, (req, res) => {
+  const { id, storyId } = req.params;
+  const { timeline_year, map_lat, map_lng, sort_order } = req.body;
 
-    const record = db
-      .prepare(
-        "SELECT * FROM exhibition_stories WHERE exhibition_id = ? AND story_id = ?",
-      )
-      .get(id, storyId);
+  const record = db
+    .prepare("SELECT * FROM exhibition_stories WHERE exhibition_id = ? AND story_id = ?")
+    .get(id, storyId);
 
-    if (!record) {
-      return res.status(404).json({ error: "记录不存在" });
-    }
+  if (!record) {
+    return res.status(404).json({ error: "记录不存在" });
+  }
 
-    db.prepare(
-      `UPDATE exhibition_stories SET timeline_year = ?, map_lat = ?, map_lng = ?, sort_order = ?
+  db.prepare(
+    `UPDATE exhibition_stories SET timeline_year = ?, map_lat = ?, map_lng = ?, sort_order = ?
      WHERE exhibition_id = ? AND story_id = ?`,
-    ).run(
-      timeline_year ?? record.timeline_year,
-      map_lat ?? record.map_lat,
-      map_lng ?? record.map_lng,
-      sort_order ?? record.sort_order,
-      id,
-      storyId,
-    );
+  ).run(
+    timeline_year ?? record.timeline_year,
+    map_lat ?? record.map_lat,
+    map_lng ?? record.map_lng,
+    sort_order ?? record.sort_order,
+    id,
+    storyId,
+  );
 
-    const updated = db
-      .prepare(
-        "SELECT * FROM exhibition_stories WHERE exhibition_id = ? AND story_id = ?",
-      )
-      .get(id, storyId);
-    res.json(updated);
-  },
-);
+  const updated = db
+    .prepare("SELECT * FROM exhibition_stories WHERE exhibition_id = ? AND story_id = ?")
+    .get(id, storyId);
+  res.json(updated);
+});
 
 router.get("/exhibitions/:id/stories/meta", authMiddleware, (req, res) => {
   const { id } = req.params;

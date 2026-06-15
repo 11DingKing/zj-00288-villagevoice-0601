@@ -1,13 +1,7 @@
 import { Link } from "react-router-dom";
 
-export default function StoryCard({
-  story,
-  compact = false,
-  exhibitionSlug = null,
-}) {
-  const to = exhibitionSlug
-    ? `/story/${story.id}?from=${exhibitionSlug}`
-    : `/story/${story.id}`;
+export default function StoryCard({ story, compact = false, exhibitionSlug = null }) {
+  const to = exhibitionSlug ? `/story/${story.id}?from=${exhibitionSlug}` : `/story/${story.id}`;
 
   const mediaCount = story.media_count || 0;
   const hasImage = story.has_media_image === 1 || mediaCount > 0;
@@ -21,9 +15,7 @@ export default function StoryCard({
       <div className="p-5">
         <div className="flex flex-wrap gap-2 mb-3">
           <span className="tag tag-brown text-xs">{story.origin_province}</span>
-          {story.theme && (
-            <span className="tag tag-sage text-xs">{story.theme}</span>
-          )}
+          {story.theme && <span className="tag tag-sage text-xs">{story.theme}</span>}
           {story.timeline_year && (
             <span className="tag bg-blue-50 text-blue-600 border border-blue-100 text-xs">
               {story.timeline_year}年代
@@ -31,12 +23,7 @@ export default function StoryCard({
           )}
           {mediaCount > 0 && (
             <span className="tag bg-amber-50 text-amber-700 border border-amber-100 text-xs flex items-center gap-1">
-              <svg
-                className="w-3 h-3"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
+              <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -55,19 +42,12 @@ export default function StoryCard({
           讲述人：{story.storyteller_name} · {story.village_location}
         </p>
         {!compact && (
-          <p className="text-sm text-ink-light/80 leading-relaxed line-clamp-3">
-            {story.content}
-          </p>
+          <p className="text-sm text-ink-light/80 leading-relaxed line-clamp-3">{story.content}</p>
         )}
         <div className="flex items-center justify-between mt-4 pt-3 border-t border-paper-dark/30">
           <div className="flex items-center gap-3 text-xs text-ink-light/70">
             <span className="flex items-center gap-1">
-              <svg
-                className="w-4 h-4"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -84,12 +64,7 @@ export default function StoryCard({
               {story.views || 0}
             </span>
             <span className="flex items-center gap-1">
-              <svg
-                className="w-4 h-4"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"

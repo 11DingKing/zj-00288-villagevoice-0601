@@ -192,8 +192,7 @@ export default function AdminStoryEdit() {
     }
   };
 
-  const uploadMediaFn = (files, onProgress) =>
-    adminApi.uploadStoryMedia(id, files, onProgress);
+  const uploadMediaFn = (files, onProgress) => adminApi.uploadStoryMedia(id, files, onProgress);
 
   if (loading) {
     return (
@@ -213,10 +212,7 @@ export default function AdminStoryEdit() {
     return (
       <div className="text-center py-12 text-gray-500">
         稿件不存在
-        <Link
-          to="/admin/stories"
-          className="text-sage-600 hover:underline ml-2"
-        >
+        <Link to="/admin/stories" className="text-sage-600 hover:underline ml-2">
           返回列表
         </Link>
       </div>
@@ -233,16 +229,8 @@ export default function AdminStoryEdit() {
     <div>
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
-          <Link
-            to="/admin/stories"
-            className="text-gray-500 hover:text-gray-700"
-          >
-            <svg
-              className="w-5 h-5"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
+          <Link to="/admin/stories" className="text-gray-500 hover:text-gray-700">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -251,9 +239,7 @@ export default function AdminStoryEdit() {
               />
             </svg>
           </Link>
-          <h1 className="text-2xl font-serif font-bold text-sage-800">
-            编辑稿件
-          </h1>
+          <h1 className="text-2xl font-serif font-bold text-sage-800">编辑稿件</h1>
         </div>
         <div className="flex gap-2">
           <button
@@ -275,22 +261,16 @@ export default function AdminStoryEdit() {
       <div className="grid lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
           <div className="bg-white rounded-lg shadow-sm p-6">
-            <h2 className="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b">
-              基本信息
-            </h2>
+            <h2 className="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b">基本信息</h2>
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  投稿编号
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">投稿编号</label>
                 <p className="text-gray-600 bg-gray-50 px-3 py-2 rounded-md font-mono">
                   {story.submission_number}
                 </p>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  标题 *
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">标题 *</label>
                 <input
                   type="text"
                   name="title"
@@ -313,9 +293,7 @@ export default function AdminStoryEdit() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    讲述人年龄
-                  </label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">讲述人年龄</label>
                   <input
                     type="number"
                     name="storyteller_age"
@@ -325,9 +303,7 @@ export default function AdminStoryEdit() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    故事年代
-                  </label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">故事年代</label>
                   <select
                     name="story_year"
                     value={story.story_year || ""}
@@ -345,9 +321,7 @@ export default function AdminStoryEdit() {
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    原籍省份
-                  </label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">原籍省份</label>
                   <select
                     name="origin_province"
                     value={story.origin_province || ""}
@@ -362,9 +336,7 @@ export default function AdminStoryEdit() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    原籍县市
-                  </label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">原籍县市</label>
                   <input
                     type="text"
                     name="origin_city"
@@ -376,9 +348,7 @@ export default function AdminStoryEdit() {
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    眷村所在地
-                  </label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">眷村所在地</label>
                   <input
                     type="text"
                     name="village_location"
@@ -388,9 +358,7 @@ export default function AdminStoryEdit() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    眷村名称
-                  </label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">眷村名称</label>
                   <input
                     type="text"
                     name="village_name"
@@ -401,9 +369,7 @@ export default function AdminStoryEdit() {
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  故事主题
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">故事主题</label>
                 <select
                   name="theme"
                   value={story.theme || ""}
@@ -418,9 +384,7 @@ export default function AdminStoryEdit() {
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  故事正文
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">故事正文</label>
                 <textarea
                   name="content"
                   value={story.content || ""}
@@ -438,9 +402,7 @@ export default function AdminStoryEdit() {
               <div className="flex gap-4 text-sm">
                 <span className="text-brown-700">图片 {typeStats.image}</span>
                 <span className="text-sage-700">音频 {typeStats.audio}</span>
-                <span className="text-terracotta-700">
-                  视频 {typeStats.video}
-                </span>
+                <span className="text-terracotta-700">视频 {typeStats.video}</span>
                 <span className="text-gray-600 font-medium">
                   入展 {selectedMediaIds.length}/{media.length}
                 </span>
@@ -463,27 +425,19 @@ export default function AdminStoryEdit() {
               <div className="mt-4 grid grid-cols-2 gap-3">
                 <div className="p-3 bg-sage-50 rounded border border-sage-200">
                   <p className="text-xs text-sage-700 mb-1">已选入展素材</p>
-                  <p className="text-lg font-bold text-sage-800">
-                    {selectedMediaIds.length}
-                  </p>
+                  <p className="text-lg font-bold text-sage-800">{selectedMediaIds.length}</p>
                 </div>
                 <div className="p-3 bg-gray-50 rounded border border-gray-200">
                   <p className="text-xs text-gray-600 mb-1">总素材数</p>
-                  <p className="text-lg font-bold text-gray-800">
-                    {media.length}
-                  </p>
+                  <p className="text-lg font-bold text-gray-800">{media.length}</p>
                 </div>
               </div>
             )}
           </div>
 
           <div className="bg-white rounded-lg shadow-sm p-6">
-            <h2 className="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b">
-              背景考据
-            </h2>
-            <p className="text-sm text-gray-500 mb-3">
-              编辑补充的背景资料、考据注释等
-            </p>
+            <h2 className="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b">背景考据</h2>
+            <p className="text-sm text-gray-500 mb-3">编辑补充的背景资料、考据注释等</p>
             <textarea
               name="research_notes"
               value={story.research_notes || ""}
@@ -497,12 +451,9 @@ export default function AdminStoryEdit() {
 
         <div className="space-y-6">
           <div className="bg-white rounded-lg shadow-sm p-6">
-            <h2 className="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b">
-              状态管理
-            </h2>
+            <h2 className="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b">状态管理</h2>
             <p className="text-xs text-gray-500 mb-3">
-              状态流转规则：草稿 → 待审核 → 已入展 →
-              已下架（待审核可退回草稿，已下架可重新入展）
+              状态流转规则：草稿 → 待审核 → 已入展 → 已下架（待审核可退回草稿，已下架可重新入展）
             </p>
             <div className="space-y-2">
               {STATUS_OPTIONS.map((opt) => {
@@ -538,9 +489,7 @@ export default function AdminStoryEdit() {
                             : "border-gray-300"
                       }`}
                     >
-                      {isCurrent && (
-                        <span className="w-2 h-2 rounded-full bg-sage-600" />
-                      )}
+                      {isCurrent && <span className="w-2 h-2 rounded-full bg-sage-600" />}
                     </span>
                     <div className="flex-1">
                       <span
@@ -549,15 +498,9 @@ export default function AdminStoryEdit() {
                         }`}
                       >
                         {opt.label}
-                        {isCurrent && (
-                          <span className="ml-2 text-xs text-sage-600">
-                            （当前）
-                          </span>
-                        )}
+                        {isCurrent && <span className="ml-2 text-xs text-sage-600">（当前）</span>}
                         {isDisabled && !isCurrent && (
-                          <span className="ml-2 text-xs text-gray-400">
-                            不可达
-                          </span>
+                          <span className="ml-2 text-xs text-gray-400">不可达</span>
                         )}
                       </span>
                     </div>
@@ -595,35 +538,25 @@ export default function AdminStoryEdit() {
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-gray-400 text-center py-4">
-                尚未加入任何展区
-              </p>
+              <p className="text-sm text-gray-400 text-center py-4">尚未加入任何展区</p>
             )}
           </div>
 
           <div className="bg-white rounded-lg shadow-sm p-6">
-            <h2 className="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b">
-              数据统计
-            </h2>
+            <h2 className="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b">数据统计</h2>
             <div className="space-y-3">
               <div className="flex justify-between text-sm">
                 <span className="text-gray-500">浏览量</span>
-                <span className="font-medium text-gray-800">
-                  {story.views || 0}
-                </span>
+                <span className="font-medium text-gray-800">{story.views || 0}</span>
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-gray-500">点赞数</span>
-                <span className="font-medium text-gray-800">
-                  {story.likes || 0}
-                </span>
+                <span className="font-medium text-gray-800">{story.likes || 0}</span>
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-gray-500">投稿时间</span>
                 <span className="text-gray-600">
-                  {story.created_at
-                    ? new Date(story.created_at).toLocaleDateString("zh-CN")
-                    : "-"}
+                  {story.created_at ? new Date(story.created_at).toLocaleDateString("zh-CN") : "-"}
                 </span>
               </div>
               <div className="flex justify-between text-sm">
@@ -642,13 +575,10 @@ export default function AdminStoryEdit() {
       {showExhibitionModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-lg max-w-md w-full p-6 max-h-96 overflow-y-auto">
-            <h3 className="text-lg font-semibold text-gray-800 mb-4">
-              添加到展区
-            </h3>
+            <h3 className="text-lg font-semibold text-gray-800 mb-4">添加到展区</h3>
             <div className="space-y-2">
-              {exhibitions.filter(
-                (e) => !storyExhibitions.find((se) => se.id === e.id),
-              ).length > 0 ? (
+              {exhibitions.filter((e) => !storyExhibitions.find((se) => se.id === e.id)).length >
+              0 ? (
                 exhibitions
                   .filter((e) => !storyExhibitions.find((se) => se.id === e.id))
                   .map((ex) => (
@@ -657,12 +587,8 @@ export default function AdminStoryEdit() {
                       onClick={() => handleAddToExhibition(ex.id)}
                       className="w-full text-left p-3 border border-gray-200 rounded-md hover:border-sage-400 hover:bg-sage-50 transition-colors"
                     >
-                      <p className="font-medium text-gray-800 text-sm">
-                        {ex.name}
-                      </p>
-                      <p className="text-xs text-gray-500">
-                        {ex.story_count} 篇故事
-                      </p>
+                      <p className="font-medium text-gray-800 text-sm">{ex.name}</p>
+                      <p className="text-xs text-gray-500">{ex.story_count} 篇故事</p>
                     </button>
                   ))
               ) : (

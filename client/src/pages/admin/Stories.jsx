@@ -60,9 +60,7 @@ export default function AdminStories() {
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-serif font-bold text-sage-800">
-          稿件管理
-        </h1>
+        <h1 className="text-2xl font-serif font-bold text-sage-800">稿件管理</h1>
       </div>
 
       <div className="bg-white rounded-lg shadow-sm p-4 mb-6">
@@ -138,10 +136,7 @@ export default function AdminStories() {
             <tbody className="divide-y divide-gray-100">
               {loading ? (
                 <tr>
-                  <td
-                    colSpan="8"
-                    className="px-4 py-12 text-center text-gray-400"
-                  >
+                  <td colSpan="8" className="px-4 py-12 text-center text-gray-400">
                     加载中...
                   </td>
                 </tr>
@@ -152,19 +147,11 @@ export default function AdminStories() {
                       <p className="text-sm font-medium text-gray-900 line-clamp-1">
                         {story.title}
                       </p>
-                      <p className="text-xs text-gray-400">
-                        {story.submission_number}
-                      </p>
+                      <p className="text-xs text-gray-400">{story.submission_number}</p>
                     </td>
-                    <td className="px-4 py-3 text-sm text-gray-600">
-                      {story.storyteller_name}
-                    </td>
-                    <td className="px-4 py-3 text-sm text-gray-600">
-                      {story.origin_province}
-                    </td>
-                    <td className="px-4 py-3 text-sm text-gray-600">
-                      {story.village_location}
-                    </td>
+                    <td className="px-4 py-3 text-sm text-gray-600">{story.storyteller_name}</td>
+                    <td className="px-4 py-3 text-sm text-gray-600">{story.origin_province}</td>
+                    <td className="px-4 py-3 text-sm text-gray-600">{story.village_location}</td>
                     <td className="px-4 py-3">
                       <span
                         className={`px-2 py-0.5 rounded-full text-xs font-medium ${getStatusBadge(story.status)}`}
@@ -190,10 +177,7 @@ export default function AdminStories() {
                 ))
               ) : (
                 <tr>
-                  <td
-                    colSpan="8"
-                    className="px-4 py-12 text-center text-gray-400"
-                  >
+                  <td colSpan="8" className="px-4 py-12 text-center text-gray-400">
                     暂无数据
                   </td>
                 </tr>

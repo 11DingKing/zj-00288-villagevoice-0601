@@ -58,26 +58,20 @@ export default function Dashboard() {
 
   return (
     <div>
-      <h1 className="text-2xl font-serif font-bold text-sage-800 mb-6">
-        数据看板
-      </h1>
+      <h1 className="text-2xl font-serif font-bold text-sage-800 mb-6">数据看板</h1>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
         {statCards.map((stat, idx) => (
           <div key={idx} className="bg-white rounded-lg shadow-sm p-5">
             <p className="text-gray-500 text-sm mb-1">{stat.label}</p>
-            <p className="text-2xl md:text-3xl font-bold text-gray-800">
-              {stat.value}
-            </p>
+            <p className="text-2xl md:text-3xl font-bold text-gray-800">{stat.value}</p>
           </div>
         ))}
       </div>
 
       <div className="grid lg:grid-cols-2 gap-6 mb-8">
         <div className="bg-white rounded-lg shadow-sm p-6">
-          <h2 className="text-lg font-semibold text-gray-800 mb-4">
-            按原籍省份统计
-          </h2>
+          <h2 className="text-lg font-semibold text-gray-800 mb-4">按原籍省份统计</h2>
           <div className="space-y-3">
             {data?.by_province?.slice(0, 8).map((item, idx) => (
               <div key={idx}>
@@ -101,9 +95,7 @@ export default function Dashboard() {
         </div>
 
         <div className="bg-white rounded-lg shadow-sm p-6">
-          <h2 className="text-lg font-semibold text-gray-800 mb-4">
-            按主题统计
-          </h2>
+          <h2 className="text-lg font-semibold text-gray-800 mb-4">按主题统计</h2>
           <div className="space-y-3">
             {data?.by_theme?.slice(0, 8).map((item, idx) => (
               <div key={idx}>
@@ -131,10 +123,7 @@ export default function Dashboard() {
         <div className="bg-white rounded-lg shadow-sm p-6">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-semibold text-gray-800">最新投稿</h2>
-            <Link
-              to="/admin/stories"
-              className="text-sm text-sage-600 hover:underline"
-            >
+            <Link to="/admin/stories" className="text-sm text-sage-600 hover:underline">
               查看全部
             </Link>
           </div>
@@ -146,12 +135,8 @@ export default function Dashboard() {
                 className="flex items-center justify-between py-2 border-b border-gray-50 last:border-0 hover:bg-gray-50 -mx-2 px-2 rounded"
               >
                 <div>
-                  <p className="text-sm font-medium text-gray-800 line-clamp-1">
-                    {story.title}
-                  </p>
-                  <p className="text-xs text-gray-500">
-                    {story.storyteller_name}
-                  </p>
+                  <p className="text-sm font-medium text-gray-800 line-clamp-1">{story.title}</p>
+                  <p className="text-xs text-gray-500">{story.storyteller_name}</p>
                 </div>
                 <StatusBadge status={story.status} />
               </Link>
@@ -162,10 +147,7 @@ export default function Dashboard() {
         <div className="bg-white rounded-lg shadow-sm p-6">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-semibold text-gray-800">热度排行</h2>
-            <Link
-              to="/admin/stats"
-              className="text-sm text-sage-600 hover:underline"
-            >
+            <Link to="/admin/stats" className="text-sm text-sage-600 hover:underline">
               详细统计
             </Link>
           </div>
@@ -177,24 +159,16 @@ export default function Dashboard() {
               >
                 <span
                   className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
-                    idx < 3
-                      ? "bg-yellow-100 text-yellow-700"
-                      : "bg-gray-100 text-gray-500"
+                    idx < 3 ? "bg-yellow-100 text-yellow-700" : "bg-gray-100 text-gray-500"
                   }`}
                 >
                   {idx + 1}
                 </span>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-gray-800 line-clamp-1">
-                    {story.title}
-                  </p>
-                  <p className="text-xs text-gray-500">
-                    {story.storyteller_name}
-                  </p>
+                  <p className="text-sm font-medium text-gray-800 line-clamp-1">{story.title}</p>
+                  <p className="text-xs text-gray-500">{story.storyteller_name}</p>
                 </div>
-                <span className="text-xs text-gray-500 whitespace-nowrap">
-                  {story.views} 浏览
-                </span>
+                <span className="text-xs text-gray-500 whitespace-nowrap">{story.views} 浏览</span>
               </div>
             ))}
           </div>
@@ -213,9 +187,7 @@ function StatusBadge({ status }) {
   };
   const info = statusMap[status] || statusMap.draft;
   return (
-    <span
-      className={`px-2 py-0.5 rounded-full text-xs font-medium ${info.className}`}
-    >
+    <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${info.className}`}>
       {info.label}
     </span>
   );

@@ -1,0 +1,35 @@
+{
+  "name": "villagevoice",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "dev": "concurrently -n server,client -c blue,green \"npm run dev -w server\" \"npm run dev -w client\"",
+    "dev:server": "npm run dev -w server",
+    "dev:client": "npm run dev -w client",
+    "build": "npm run build -w client",
+    "lint": "npm run lint -w client && npm run lint -w server",
+    "format": "prettier --write \"client/src/**/*.{js,jsx}\" \"server/src/**/*.js\"",
+    "format:check": "prettier --check \"client/src/**/*.{js,jsx}\" \"server/src/**/*.js\"",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^15.3.0",
+    "prettier": "^3.4.2"
+  },
+  "lint-staged": {
+    "client/src/**/*.{js,jsx}": [
+      "prettier --write",
+      "eslint --fix"
+    ],
+    "server/src/**/*.js": [
+      "prettier --write",
+      "eslint --fix"
+    ]
+  }
+}
