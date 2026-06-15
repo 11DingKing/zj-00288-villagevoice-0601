@@ -470,6 +470,63 @@ router.get("/stats/dashboard", authMiddleware, (req, res) => {
   });
 });
 
+router.get("/stats/by-province", authMiddleware, (req, res) => {
+  const data = db
+    .prepare(
+      `
+    SELECT origin_province as province,
+      COUNT(*) as total_count,
+      SUM(CASE WHEN status = 'draft' THEN 1 ELSE 0 END) as draft_count,
+      SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending_count,
+      SUM(CASE WHEN status = 'exhibited' THEN 1 ELSE 0 END) as exhibited_count,
+      SUM(CASE WHEN status = 'removed' THEN 1 ELSE 0 END) as removed_count,
+      COALESCE(SUM(views), 0) as total_views
+    FROM stories
+    GROUP BY origin_province
+    ORDER BY total_count DESC
+  `,
+    )
+    .all();
+
+  data.forEach((item) => {
+    item.exhibition_rate =
+      item.total_count > 0
+        ? Math.round((item.exhibited_count / item.total_count) * 100)
+        : 0;
+  });
+
+  res.json({ data });
+});
+
+router.get("/stats/by-theme", authMiddleware, (req, res) => {
+  const data = db
+    .prepare(
+      `
+    SELECT theme,
+      COUNT(*) as total_count,
+      SUM(CASE WHEN status = 'draft' THEN 1 ELSE 0 END) as draft_count,
+      SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending_count,
+      SUM(CASE WHEN status = 'exhibited' THEN 1 ELSE 0 END) as exhibited_count,
+      SUM(CASE WHEN status = 'removed' THEN 1 ELSE 0 END) as removed_count,
+      COALESCE(SUM(views), 0) as total_views
+    FROM stories
+    WHERE theme IS NOT NULL AND theme != ''
+    GROUP BY theme
+    ORDER BY total_count DESC
+  `,
+    )
+    .all();
+
+  data.forEach((item) => {
+    item.exhibition_rate =
+      item.total_count > 0
+        ? Math.round((item.exhibited_count / item.total_count) * 100)
+        : 0;
+  });
+
+  res.json({ data });
+});
+
 router.get("/stats/comments", authMiddleware, (req, res) => {
   const { page = 1, limit = 20 } = req.query;
   const offset = (page - 1) * limit;

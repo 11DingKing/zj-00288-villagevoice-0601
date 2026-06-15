@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { publicApi } from "../../utils/api.js";
+import { adminApi } from "../../utils/api.js";
 
 export default function AdminStats() {
   const [provinceData, setProvinceData] = useState([]);
@@ -10,14 +10,14 @@ export default function AdminStats() {
   useEffect(() => {
     const load = async () => {
       try {
-        const [provinceRes, themeRes, overviewRes] = await Promise.all([
-          publicApi.getStatsByProvince(),
-          publicApi.getStatsByTheme(),
-          publicApi.getOverview(),
+        const [provinceRes, themeRes, dashboardRes] = await Promise.all([
+          adminApi.getStatsByProvince(),
+          adminApi.getStatsByTheme(),
+          adminApi.getDashboard(),
         ]);
         setProvinceData(provinceRes.data.data);
         setThemeData(themeRes.data.data);
-        setOverview(overviewRes.data);
+        setOverview(dashboardRes.data.summary);
       } catch (err) {
         console.error(err);
       } finally {

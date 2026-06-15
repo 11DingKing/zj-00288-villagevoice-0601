@@ -228,7 +228,9 @@ router.get("/stories/by-number/:number", (req, res) => {
 
 router.post("/stories/:id/like", (req, res) => {
   const { id } = req.params;
-  const story = db.prepare("SELECT id FROM stories WHERE id = ?").get(id);
+  const story = db
+    .prepare("SELECT id FROM stories WHERE id = ? AND status = 'exhibited'")
+    .get(id);
 
   if (!story) {
     return res.status(404).json({ error: "故事不存在" });
@@ -245,7 +247,9 @@ router.get("/exhibitions", (req, res) => {
     .prepare(
       `
     SELECT e.*,
-      (SELECT COUNT(*) FROM exhibition_stories WHERE exhibition_id = e.id) as story_count
+      (SELECT COUNT(*) FROM exhibition_stories es 
+       JOIN stories s ON es.story_id = s.id 
+       WHERE es.exhibition_id = e.id AND s.status = 'exhibited') as story_count
     FROM exhibitions e
     WHERE e.is_active = 1
     ORDER BY e.sort_order ASC, e.id ASC
@@ -295,6 +299,13 @@ router.get("/comments/:storyId", (req, res) => {
   const { storyId } = req.params;
   const { page = 1, limit = 20 } = req.query;
   const offset = (page - 1) * limit;
+
+  const story = db
+    .prepare("SELECT id FROM stories WHERE id = ? AND status = 'exhibited'")
+    .get(storyId);
+  if (!story) {
+    return res.status(404).json({ error: "故事不存在" });
+  }
 
   const comments = db
     .prepare(
@@ -363,7 +374,9 @@ router.get("/stats/overview", (req, res) => {
     .prepare("SELECT COUNT(*) as count FROM stories")
     .get().count;
   const totalViews = db
-    .prepare("SELECT COALESCE(SUM(views), 0) as total FROM stories")
+    .prepare(
+      "SELECT COALESCE(SUM(views), 0) as total FROM stories WHERE status = 'exhibited'",
+    )
     .get().total;
 
   res.json({
@@ -383,6 +396,7 @@ router.get("/stats/by-province", (req, res) => {
       SUM(CASE WHEN status = 'exhibited' THEN 1 ELSE 0 END) as exhibited_count,
       COALESCE(SUM(views), 0) as total_views
     FROM stories
+    WHERE status = 'exhibited'
     GROUP BY origin_province
     ORDER BY total_count DESC
   `,
@@ -390,10 +404,7 @@ router.get("/stats/by-province", (req, res) => {
     .all();
 
   data.forEach((item) => {
-    item.exhibition_rate =
-      item.total_count > 0
-        ? Math.round((item.exhibited_count / item.total_count) * 100)
-        : 0;
+    item.exhibition_rate = 100;
   });
 
   res.json({ data });
@@ -408,7 +419,7 @@ router.get("/stats/by-theme", (req, res) => {
       SUM(CASE WHEN status = 'exhibited' THEN 1 ELSE 0 END) as exhibited_count,
       COALESCE(SUM(views), 0) as total_views
     FROM stories
-    WHERE theme IS NOT NULL AND theme != ''
+    WHERE status = 'exhibited' AND theme IS NOT NULL AND theme != ''
     GROUP BY theme
     ORDER BY total_count DESC
   `,
@@ -416,10 +427,7 @@ router.get("/stats/by-theme", (req, res) => {
     .all();
 
   data.forEach((item) => {
-    item.exhibition_rate =
-      item.total_count > 0
-        ? Math.round((item.exhibited_count / item.total_count) * 100)
-        : 0;
+    item.exhibition_rate = 100;
   });
 
   res.json({ data });
@@ -538,6 +546,13 @@ router.post("/stories/:id/media", upload.array("files", 20), (req, res) => {
 router.get("/stories/:id/media", (req, res) => {
   const { id } = req.params;
   const onlySelected = req.query.selected === "1";
+
+  const story = db
+    .prepare("SELECT id FROM stories WHERE id = ? AND status = 'exhibited'")
+    .get(id);
+  if (!story) {
+    return res.status(404).json({ error: "故事不存在" });
+  }
 
   let whereClause = "WHERE story_id = ?";
   const params = [id];
@@ -685,7 +700,9 @@ router.get("/guided-tour", (req, res) => {
     .prepare(
       `
     SELECT e.*,
-      (SELECT COUNT(*) FROM exhibition_stories WHERE exhibition_id = e.id) as story_count
+      (SELECT COUNT(*) FROM exhibition_stories es 
+       JOIN stories s ON es.story_id = s.id 
+       WHERE es.exhibition_id = e.id AND s.status = 'exhibited') as story_count
     FROM exhibitions e
     WHERE e.is_active = 1
     ORDER BY e.sort_order ASC, e.id ASC

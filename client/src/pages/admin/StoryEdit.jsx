@@ -10,6 +10,19 @@ const STATUS_OPTIONS = [
   { value: "removed", label: "已下架" },
 ];
 
+const STATUS_TRANSITIONS = {
+  draft: ["pending"],
+  pending: ["draft", "exhibited"],
+  exhibited: ["removed"],
+  removed: ["exhibited"],
+};
+
+function getAllowedStatuses(currentStatus) {
+  if (!currentStatus) return [];
+  const allowed = STATUS_TRANSITIONS[currentStatus] || [];
+  return [currentStatus, ...allowed];
+}
+
 const PROVINCES = [
   "江西",
   "台湾",
@@ -487,40 +500,70 @@ export default function AdminStoryEdit() {
             <h2 className="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b">
               状态管理
             </h2>
+            <p className="text-xs text-gray-500 mb-3">
+              状态流转规则：草稿 → 待审核 → 已入展 →
+              已下架（待审核可退回草稿，已下架可重新入展）
+            </p>
             <div className="space-y-2">
-              {STATUS_OPTIONS.map((opt) => (
-                <label
-                  key={opt.value}
-                  className={`flex items-center p-3 rounded-md cursor-pointer border-2 transition-colors ${
-                    story.status === opt.value
-                      ? "border-sage-500 bg-sage-50"
-                      : "border-gray-200 hover:border-gray-300"
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    name="status"
-                    value={opt.value}
-                    checked={story.status === opt.value}
-                    onChange={handleChange}
-                    className="sr-only"
-                  />
-                  <span
-                    className={`w-4 h-4 rounded-full border-2 mr-3 flex items-center justify-center ${
-                      story.status === opt.value
-                        ? "border-sage-600"
-                        : "border-gray-300"
+              {STATUS_OPTIONS.map((opt) => {
+                const allowed = getAllowedStatuses(story.status);
+                const isDisabled = !allowed.includes(opt.value);
+                const isCurrent = story.status === opt.value;
+                return (
+                  <label
+                    key={opt.value}
+                    className={`flex items-center p-3 rounded-md border-2 transition-colors ${
+                      isCurrent
+                        ? "border-sage-500 bg-sage-50"
+                        : isDisabled
+                          ? "border-gray-100 bg-gray-50 opacity-50 cursor-not-allowed"
+                          : "border-gray-200 hover:border-gray-300 cursor-pointer"
                     }`}
                   >
-                    {story.status === opt.value && (
-                      <span className="w-2 h-2 rounded-full bg-sage-600" />
-                    )}
-                  </span>
-                  <span className="text-sm font-medium text-gray-700">
-                    {opt.label}
-                  </span>
-                </label>
-              ))}
+                    <input
+                      type="radio"
+                      name="status"
+                      value={opt.value}
+                      checked={isCurrent}
+                      onChange={handleChange}
+                      disabled={isDisabled}
+                      className="sr-only"
+                    />
+                    <span
+                      className={`w-4 h-4 rounded-full border-2 mr-3 flex items-center justify-center ${
+                        isCurrent
+                          ? "border-sage-600"
+                          : isDisabled
+                            ? "border-gray-200"
+                            : "border-gray-300"
+                      }`}
+                    >
+                      {isCurrent && (
+                        <span className="w-2 h-2 rounded-full bg-sage-600" />
+                      )}
+                    </span>
+                    <div className="flex-1">
+                      <span
+                        className={`text-sm font-medium ${
+                          isDisabled ? "text-gray-400" : "text-gray-700"
+                        }`}
+                      >
+                        {opt.label}
+                        {isCurrent && (
+                          <span className="ml-2 text-xs text-sage-600">
+                            （当前）
+                          </span>
+                        )}
+                        {isDisabled && !isCurrent && (
+                          <span className="ml-2 text-xs text-gray-400">
+                            不可达
+                          </span>
+                        )}
+                      </span>
+                    </div>
+                  </label>
+                );
+              })}
             </div>
           </div>
 

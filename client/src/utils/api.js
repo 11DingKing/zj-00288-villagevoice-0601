@@ -111,4 +111,6 @@ export const adminApi = {
   getComments: (params) => api.get("/admin/stats/comments", { params }),
   approveComment: (id) => api.put(`/admin/comments/${id}/approve`),
   deleteComment: (id) => api.delete(`/admin/comments/${id}`),
+  getStatsByProvince: () => api.get("/admin/stats/by-province"),
+  getStatsByTheme: () => api.get("/admin/stats/by-theme"),
 };
