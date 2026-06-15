@@ -2,6 +2,7 @@ const express = require("express");
 const bcrypt = require("bcryptjs");
 const { db } = require("../db");
 const { generateToken, authMiddleware } = require("../middleware/auth");
+const { upload } = require("../middleware/upload");
 const router = express.Router();
 
 router.post("/login", (req, res) => {
@@ -500,6 +501,237 @@ router.delete("/comments/:id", authMiddleware, (req, res) => {
   const { id } = req.params;
   db.prepare("DELETE FROM comments WHERE id = ?").run(id);
   res.json({ message: "删除成功" });
+});
+
+router.get("/stories/:id/media", authMiddleware, (req, res) => {
+  const { id } = req.params;
+  const media = db
+    .prepare(
+      `SELECT * FROM media_files WHERE story_id = ? ORDER BY sort_order ASC, id ASC`,
+    )
+    .all(id);
+  res.json({ media });
+});
+
+router.post(
+  "/stories/:id/media",
+  authMiddleware,
+  upload.array("files", 20),
+  (req, res) => {
+    try {
+      const { id } = req.params;
+      const story = db.prepare("SELECT id FROM stories WHERE id = ?").get(id);
+      if (!story) {
+        return res.status(404).json({ error: "故事不存在" });
+      }
+
+      const files = req.files || [];
+      if (!files.length) {
+        return res.status(400).json({ error: "没有上传文件" });
+      }
+
+      const existingCount = db
+        .prepare(
+          "SELECT COALESCE(MAX(sort_order), -1) as max_order FROM media_files WHERE story_id = ?",
+        )
+        .get(id).max_order;
+
+      const getMediaType = (mimetype) => {
+        if (mimetype.startsWith("image/")) return "image";
+        if (mimetype.startsWith("audio/")) return "audio";
+        if (mimetype.startsWith("video/")) return "video";
+        return "other";
+      };
+
+      const mediaRecords = [];
+      const stmt = db.prepare(`
+      INSERT INTO media_files (story_id, type, url, filename, original_name, size, description, sort_order)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    `);
+
+      files.forEach((file, index) => {
+        const type = getMediaType(file.mimetype);
+        const subDir =
+          type === "image" ? "images" : type === "audio" ? "audio" : "video";
+        const url = `/uploads/${subDir}/${file.filename}`;
+        const info = stmt.run(
+          Number(id),
+          type,
+          url,
+          file.filename,
+          file.originalname,
+          file.size,
+          "",
+          existingCount + 1 + index,
+        );
+        mediaRecords.push({
+          id: info.lastInsertRowid,
+          story_id: Number(id),
+          type,
+          url,
+          filename: file.filename,
+          original_name: file.originalname,
+          size: file.size,
+          is_selected: 1,
+          sort_order: existingCount + 1 + index,
+        });
+      });
+
+      res.json({ media: mediaRecords, message: "上传成功" });
+    } catch (err) {
+      console.error("上传失败:", err);
+      res.status(500).json({ error: err.message || "上传失败" });
+    }
+  },
+);
+
+router.put("/media/:id", authMiddleware, (req, res) => {
+  const { id } = req.params;
+  const { description, is_selected, sort_order } = req.body;
+
+  const media = db.prepare("SELECT * FROM media_files WHERE id = ?").get(id);
+  if (!media) {
+    return res.status(404).json({ error: "素材不存在" });
+  }
+
+  db.prepare(
+    `UPDATE media_files SET description = ?, is_selected = ?, sort_order = ? WHERE id = ?`,
+  ).run(
+    description ?? media.description,
+    is_selected !== undefined ? (is_selected ? 1 : 0) : media.is_selected,
+    sort_order ?? media.sort_order,
+    id,
+  );
+
+  const updated = db.prepare("SELECT * FROM media_files WHERE id = ?").get(id);
+  res.json(updated);
+});
+
+router.put("/stories/:id/media/batch-select", authMiddleware, (req, res) => {
+  const { id } = req.params;
+  const { selected_ids } = req.body;
+
+  if (!Array.isArray(selected_ids)) {
+    return res.status(400).json({ error: "参数格式错误" });
+  }
+
+  db.prepare("UPDATE media_files SET is_selected = 0 WHERE story_id = ?").run(
+    id,
+  );
+
+  if (selected_ids.length > 0) {
+    const placeholders = selected_ids.map(() => "?").join(",");
+    db.prepare(
+      `UPDATE media_files SET is_selected = 1 WHERE story_id = ? AND id IN (${placeholders})`,
+    ).run(id, ...selected_ids);
+  }
+
+  const media = db
+    .prepare(
+      `SELECT * FROM media_files WHERE story_id = ? ORDER BY sort_order ASC, id ASC`,
+    )
+    .all(id);
+  res.json({ media });
+});
+
+router.delete("/media/:id", authMiddleware, (req, res) => {
+  const { id } = req.params;
+  const media = db.prepare("SELECT * FROM media_files WHERE id = ?").get(id);
+  if (!media) {
+    return res.status(404).json({ error: "素材不存在" });
+  }
+
+  const fs = require("fs");
+  const path = require("path");
+  const filePath = path.join(__dirname, "..", "..", media.url);
+  if (fs.existsSync(filePath)) {
+    try {
+      fs.unlinkSync(filePath);
+    } catch (e) {
+      console.error("删除文件失败:", e);
+    }
+  }
+
+  db.prepare("DELETE FROM media_files WHERE id = ?").run(id);
+  res.json({ message: "删除成功" });
+});
+
+router.put("/exhibitions/:id/organization", authMiddleware, (req, res) => {
+  const { id } = req.params;
+  const { organization_mode } = req.body;
+
+  const validModes = ["list", "timeline", "map"];
+  if (!validModes.includes(organization_mode)) {
+    return res.status(400).json({ error: "无效的组织模式" });
+  }
+
+  const exhibition = db
+    .prepare("SELECT * FROM exhibitions WHERE id = ?")
+    .get(id);
+  if (!exhibition) {
+    return res.status(404).json({ error: "展区不存在" });
+  }
+
+  db.prepare("UPDATE exhibitions SET organization_mode = ? WHERE id = ?").run(
+    organization_mode,
+    id,
+  );
+  const updated = db.prepare("SELECT * FROM exhibitions WHERE id = ?").get(id);
+  res.json(updated);
+});
+
+router.put(
+  "/exhibitions/:id/stories/:storyId/meta",
+  authMiddleware,
+  (req, res) => {
+    const { id, storyId } = req.params;
+    const { timeline_year, map_lat, map_lng, sort_order } = req.body;
+
+    const record = db
+      .prepare(
+        "SELECT * FROM exhibition_stories WHERE exhibition_id = ? AND story_id = ?",
+      )
+      .get(id, storyId);
+
+    if (!record) {
+      return res.status(404).json({ error: "记录不存在" });
+    }
+
+    db.prepare(
+      `UPDATE exhibition_stories SET timeline_year = ?, map_lat = ?, map_lng = ?, sort_order = ?
+     WHERE exhibition_id = ? AND story_id = ?`,
+    ).run(
+      timeline_year ?? record.timeline_year,
+      map_lat ?? record.map_lat,
+      map_lng ?? record.map_lng,
+      sort_order ?? record.sort_order,
+      id,
+      storyId,
+    );
+
+    const updated = db
+      .prepare(
+        "SELECT * FROM exhibition_stories WHERE exhibition_id = ? AND story_id = ?",
+      )
+      .get(id, storyId);
+    res.json(updated);
+  },
+);
+
+router.get("/exhibitions/:id/stories/meta", authMiddleware, (req, res) => {
+  const { id } = req.params;
+  const stories = db
+    .prepare(
+      `
+    SELECT es.*, s.title, s.storyteller_name, s.origin_province, s.story_year
+    FROM exhibition_stories es
+    JOIN stories s ON es.story_id = s.id
+    WHERE es.exhibition_id = ?
+    ORDER BY es.sort_order ASC, es.id ASC
+  `,
+    )
+    .all(id);
+  res.json({ stories });
 });
 
 module.exports = router;

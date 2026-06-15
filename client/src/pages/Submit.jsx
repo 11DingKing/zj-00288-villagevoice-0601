@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { publicApi } from "../utils/api.js";
+import MediaUploader from "../components/MediaUploader.jsx";
 
 const PROVINCES = [
   "江西",
@@ -56,6 +57,16 @@ const THEMES = [
   "其他",
 ];
 
+const GENERATIONS = [
+  { label: "1940年代及以前", value: "1940" },
+  { label: "1950年代", value: "1950" },
+  { label: "1960年代", value: "1960" },
+  { label: "1970年代", value: "1970" },
+  { label: "1980年代", value: "1980" },
+  { label: "1990年代", value: "1990" },
+  { label: "2000年代及以后", value: "2000" },
+];
+
 export default function Submit() {
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
@@ -67,10 +78,12 @@ export default function Submit() {
     village_location: "高雄",
     village_name: "",
     theme: "故乡记忆",
+    story_year: "",
     content: "",
     submitter_name: "",
     submitter_contact: "",
   });
+  const [media, setMedia] = useState([]);
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState({});
 
@@ -108,6 +121,8 @@ export default function Submit() {
         storyteller_age: formData.storyteller_age
           ? parseInt(formData.storyteller_age)
           : null,
+        story_year: formData.story_year ? parseInt(formData.story_year) : null,
+        media_ids: media.map((m) => m.id),
       };
       const res = await publicApi.submitStory(data);
       navigate("/submit/success", { state: { submission: res.data } });
@@ -128,7 +143,7 @@ export default function Submit() {
       </div>
 
       <div className="paper-card p-6 md:p-8">
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form onSubmit={handleSubmit} className="space-y-8">
           <div>
             <h2 className="text-lg font-serif font-semibold text-brown-800 mb-4 pb-2 border-b border-paper-dark/30">
               故事信息
@@ -248,8 +263,45 @@ export default function Submit() {
               </div>
             </div>
 
+            <div className="grid md:grid-cols-2 gap-4 mt-4">
+              <div>
+                <label className="form-label">故事发生年代</label>
+                <select
+                  name="story_year"
+                  value={formData.story_year}
+                  onChange={handleChange}
+                  className="form-input"
+                >
+                  <option value="">请选择年代（选填）</option>
+                  {GENERATIONS.map((g) => (
+                    <option key={g.value} value={g.value}>
+                      {g.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="form-label">故事主题</label>
+                <select
+                  name="theme"
+                  value={formData.theme}
+                  onChange={handleChange}
+                  className="form-input"
+                >
+                  {THEMES.map((t) => (
+                    <option key={t} value={t}>
+                      {t}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
             <div className="mt-4">
-              <label className="form-label">故事主题</label>
+              <label className="block text-sm font-medium text-ink-light mb-2">
+                故事主题标签
+              </label>
               <div className="flex flex-wrap gap-2">
                 {THEMES.map((t) => (
                   <button
@@ -286,6 +338,26 @@ export default function Submit() {
                 <span>{formData.content.length} 字</span>
               </div>
             </div>
+          </div>
+
+          <div>
+            <div className="flex items-center justify-between mb-4 pb-2 border-b border-paper-dark/30">
+              <h2 className="text-lg font-serif font-semibold text-brown-800">
+                素材上传
+              </h2>
+              <span className="text-sm text-ink-light/70">
+                支持上传老照片、讲述录音、视频素材（单文件最大200MB）
+              </span>
+            </div>
+            <p className="text-sm text-ink-light/70 mb-4">
+              上传与故事相关的珍贵素材，让您的讲述更加生动。所有素材会经过编辑审核后与故事一并展出。
+            </p>
+            <MediaUploader media={media} onMediaChange={setMedia} />
+            {media.length > 0 && (
+              <div className="mt-3 text-sm text-sage-700">
+                ✓ 已上传 {media.length} 个素材
+              </div>
+            )}
           </div>
 
           <div>

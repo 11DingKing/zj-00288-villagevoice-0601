@@ -2,6 +2,12 @@ import { useState, useEffect } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { adminApi } from "../../utils/api.js";
 
+const ORG_MODES = [
+  { value: "list", label: "普通列表", desc: "按策展人排序展示" },
+  { value: "timeline", label: "年代时间轴", desc: "按故事发生年代组织" },
+  { value: "map", label: "原籍地图", desc: "按原籍省份组织" },
+];
+
 export default function AdminExhibitionEdit() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -13,10 +19,13 @@ export default function AdminExhibitionEdit() {
   const [showAddModal, setShowAddModal] = useState(false);
   const [searchStories, setSearchStories] = useState("");
   const [draggedIndex, setDraggedIndex] = useState(null);
+  const [storiesMeta, setStoriesMeta] = useState([]);
+  const [editingMetaId, setEditingMetaId] = useState(null);
 
   useEffect(() => {
     loadExhibition();
     loadAllStories();
+    loadStoriesMeta();
   }, [id]);
 
   const loadExhibition = async () => {
@@ -35,10 +44,19 @@ export default function AdminExhibitionEdit() {
   const loadAllStories = async () => {
     try {
       const res = await adminApi.getStories({
-        limit: 100,
+        limit: 200,
         status: "exhibited",
       });
       setAllStories(res.data.stories);
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const loadStoriesMeta = async () => {
+    try {
+      const res = await adminApi.getStoriesMeta(id);
+      setStoriesMeta(res.data.stories || []);
     } catch (err) {
       console.error(err);
     }
@@ -62,7 +80,12 @@ export default function AdminExhibitionEdit() {
         sort_order: exhibition.sort_order,
         is_active: exhibition.is_active,
       });
+      await adminApi.setExhibitionOrganization(
+        id,
+        exhibition.organization_mode || "list",
+      );
       alert("保存成功");
+      loadExhibition();
     } catch (err) {
       alert(err.response?.data?.error || "保存失败");
     } finally {
@@ -76,7 +99,8 @@ export default function AdminExhibitionEdit() {
         story_id: storyId,
         sort_order: stories.length,
       });
-      loadExhibition();
+      await loadExhibition();
+      await loadStoriesMeta();
       setShowAddModal(false);
     } catch (err) {
       alert(err.response?.data?.error || "添加失败");
@@ -86,7 +110,8 @@ export default function AdminExhibitionEdit() {
   const handleRemoveStory = async (storyId) => {
     try {
       await adminApi.removeStoryFromExhibition(id, storyId);
-      loadExhibition();
+      await loadExhibition();
+      await loadStoriesMeta();
     } catch (err) {
       alert("移除失败");
     }
@@ -101,25 +126,47 @@ export default function AdminExhibitionEdit() {
     const order = newStories.map((s) => s.id);
     try {
       await adminApi.reorderStories(id, order);
+      loadStoriesMeta();
     } catch (err) {
       console.error("排序失败", err);
       loadExhibition();
     }
   };
 
-  const handleDragStart = (index) => {
-    setDraggedIndex(index);
-  };
-
+  const handleDragStart = (index) => setDraggedIndex(index);
   const handleDragOver = (e, index) => {
     e.preventDefault();
     if (draggedIndex === null || draggedIndex === index) return;
     handleReorder(draggedIndex, index);
     setDraggedIndex(index);
   };
+  const handleDragEnd = () => setDraggedIndex(null);
 
-  const handleDragEnd = () => {
-    setDraggedIndex(null);
+  const handleOrgModeChange = (mode) => {
+    setExhibition((prev) => ({ ...prev, organization_mode: mode }));
+  };
+
+  const handleMetaChange = async (storyId, field, value) => {
+    setStoriesMeta((prev) =>
+      prev.map((m) => (m.story_id === storyId ? { ...m, [field]: value } : m)),
+    );
+  };
+
+  const handleSaveMeta = async (storyId) => {
+    try {
+      const meta = storiesMeta.find((m) => m.story_id === storyId);
+      if (!meta) return;
+      await adminApi.updateStoryMeta(id, storyId, {
+        timeline_year: meta.timeline_year ? Number(meta.timeline_year) : null,
+        map_lat: meta.map_lat ? Number(meta.map_lat) : null,
+        map_lng: meta.map_lng ? Number(meta.map_lng) : null,
+        sort_order: meta.sort_order,
+      });
+      setEditingMetaId(null);
+      alert("已保存");
+    } catch (err) {
+      alert(err.response?.data?.error || "保存失败");
+    }
   };
 
   const filteredStories = allStories.filter((s) => {
@@ -158,6 +205,8 @@ export default function AdminExhibitionEdit() {
     );
   }
 
+  const currentMode = exhibition.organization_mode || "list";
+
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
@@ -193,178 +242,398 @@ export default function AdminExhibitionEdit() {
         </button>
       </div>
 
-      <div className="grid lg:grid-cols-2 gap-6">
+      <div className="space-y-6">
         <div className="bg-white rounded-lg shadow-sm p-6">
           <h2 className="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b">
-            基本信息
+            展陈组织方式
           </h2>
-          <div className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                展区名称
-              </label>
-              <input
-                type="text"
-                name="name"
-                value={exhibition.name || ""}
-                onChange={handleChange}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:border-sage-500 focus:outline-none"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                展区标识 (slug)
-              </label>
-              <input
-                type="text"
-                name="slug"
-                value={exhibition.slug || ""}
-                onChange={handleChange}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:border-sage-500 focus:outline-none"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                展区描述
-              </label>
-              <textarea
-                name="description"
-                value={exhibition.description || ""}
-                onChange={handleChange}
-                rows="2"
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:border-sage-500 focus:outline-none resize-none"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                展区导语
-              </label>
-              <textarea
-                name="intro_text"
-                value={exhibition.intro_text || ""}
-                onChange={handleChange}
-                rows="5"
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:border-sage-500 focus:outline-none resize-none"
-              />
-            </div>
-            <div className="flex gap-4">
-              <div className="flex-1">
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  封面颜色
-                </label>
+          <p className="text-sm text-gray-500 mb-4">
+            选择本展区故事的展陈组织方式，不同的方式会在公众端呈现不同的浏览体验。
+          </p>
+          <div className="grid md:grid-cols-3 gap-4">
+            {ORG_MODES.map((mode) => (
+              <label
+                key={mode.value}
+                className={`p-4 rounded-lg border-2 cursor-pointer transition-all ${
+                  currentMode === mode.value
+                    ? "border-sage-500 bg-sage-50"
+                    : "border-gray-200 hover:border-gray-300"
+                }`}
+              >
                 <input
-                  type="color"
-                  name="cover_color"
-                  value={exhibition.cover_color || "#8B5A2B"}
-                  onChange={handleChange}
-                  className="w-full h-10 rounded border border-gray-300 cursor-pointer"
+                  type="radio"
+                  name="organization_mode"
+                  value={mode.value}
+                  checked={currentMode === mode.value}
+                  onChange={() => handleOrgModeChange(mode.value)}
+                  className="sr-only"
                 />
-              </div>
-              <div className="flex-1">
+                <div className="flex items-start gap-3">
+                  <span
+                    className={`w-5 h-5 rounded-full border-2 flex-shrink-0 flex items-center justify-center mt-0.5 ${
+                      currentMode === mode.value
+                        ? "border-sage-600"
+                        : "border-gray-300"
+                    }`}
+                  >
+                    {currentMode === mode.value && (
+                      <span className="w-2.5 h-2.5 rounded-full bg-sage-600" />
+                    )}
+                  </span>
+                  <div>
+                    <p className="font-medium text-gray-800">{mode.label}</p>
+                    <p className="text-xs text-gray-500 mt-1">{mode.desc}</p>
+                  </div>
+                </div>
+              </label>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid lg:grid-cols-2 gap-6">
+          <div className="bg-white rounded-lg shadow-sm p-6">
+            <h2 className="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b">
+              基本信息
+            </h2>
+            <div className="space-y-4">
+              <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  排序
+                  展区名称
                 </label>
                 <input
-                  type="number"
-                  name="sort_order"
-                  value={exhibition.sort_order || 0}
+                  type="text"
+                  name="name"
+                  value={exhibition.name || ""}
                   onChange={handleChange}
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:border-sage-500 focus:outline-none"
                 />
               </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                id="is_active"
-                checked={!!exhibition.is_active}
-                onChange={(e) =>
-                  setExhibition((prev) => ({
-                    ...prev,
-                    is_active: e.target.checked ? 1 : 0,
-                  }))
-                }
-                className="w-4 h-4"
-              />
-              <label htmlFor="is_active" className="text-sm text-gray-700">
-                启用（对公众可见）
-              </label>
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg shadow-sm p-6">
-          <div className="flex items-center justify-between mb-4 pb-2 border-b">
-            <h2 className="text-lg font-semibold text-gray-800">展区故事</h2>
-            <button
-              onClick={() => setShowAddModal(true)}
-              className="text-sm text-sage-600 hover:text-sage-800"
-            >
-              + 添加故事
-            </button>
-          </div>
-
-          <p className="text-xs text-gray-400 mb-3">拖拽故事可调整排序</p>
-
-          {stories.length > 0 ? (
-            <div className="space-y-2 max-h-96 overflow-y-auto">
-              {stories.map((story, index) => (
-                <div
-                  key={story.id}
-                  draggable
-                  onDragStart={() => handleDragStart(index)}
-                  onDragOver={(e) => handleDragOver(e, index)}
-                  onDragEnd={handleDragEnd}
-                  className={`flex items-center gap-3 p-3 bg-gray-50 rounded cursor-move border-2 transition-colors ${
-                    draggedIndex === index
-                      ? "border-sage-400 bg-sage-50"
-                      : "border-transparent"
-                  }`}
-                >
-                  <span className="text-gray-400 text-sm w-6">{index + 1}</span>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-gray-800 truncate">
-                      {story.title}
-                    </p>
-                    <p className="text-xs text-gray-500">
-                      {story.storyteller_name} · {story.origin_province}
-                    </p>
-                  </div>
-                  <span
-                    className={`px-2 py-0.5 rounded-full text-xs ${
-                      story.status === "exhibited"
-                        ? "bg-green-100 text-green-700"
-                        : "bg-gray-100 text-gray-600"
-                    }`}
-                  >
-                    {story.status === "exhibited" ? "已入展" : "草稿"}
-                  </span>
-                  <button
-                    onClick={() => handleRemoveStory(story.id)}
-                    className="text-red-400 hover:text-red-600"
-                  >
-                    <svg
-                      className="w-4 h-4"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M6 18L18 6M6 6l12 12"
-                      />
-                    </svg>
-                  </button>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  展区标识 (slug)
+                </label>
+                <input
+                  type="text"
+                  name="slug"
+                  value={exhibition.slug || ""}
+                  onChange={handleChange}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:border-sage-500 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  展区描述
+                </label>
+                <textarea
+                  name="description"
+                  value={exhibition.description || ""}
+                  onChange={handleChange}
+                  rows="2"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:border-sage-500 focus:outline-none resize-none"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  展区导语
+                </label>
+                <textarea
+                  name="intro_text"
+                  value={exhibition.intro_text || ""}
+                  onChange={handleChange}
+                  rows="5"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:border-sage-500 focus:outline-none resize-none"
+                />
+              </div>
+              <div className="flex gap-4">
+                <div className="flex-1">
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    封面颜色
+                  </label>
+                  <input
+                    type="color"
+                    name="cover_color"
+                    value={exhibition.cover_color || "#8B5A2B"}
+                    onChange={handleChange}
+                    className="w-full h-10 rounded border border-gray-300 cursor-pointer"
+                  />
                 </div>
-              ))}
+                <div className="flex-1">
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    排序
+                  </label>
+                  <input
+                    type="number"
+                    name="sort_order"
+                    value={exhibition.sort_order || 0}
+                    onChange={handleChange}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:border-sage-500 focus:outline-none"
+                  />
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  id="is_active"
+                  checked={!!exhibition.is_active}
+                  onChange={(e) =>
+                    setExhibition((prev) => ({
+                      ...prev,
+                      is_active: e.target.checked ? 1 : 0,
+                    }))
+                  }
+                  className="w-4 h-4"
+                />
+                <label htmlFor="is_active" className="text-sm text-gray-700">
+                  启用（对公众可见）
+                </label>
+              </div>
             </div>
-          ) : (
-            <p className="text-center text-gray-400 py-12">
-              暂无故事，点击右上角添加
-            </p>
-          )}
+          </div>
+
+          <div className="bg-white rounded-lg shadow-sm p-6">
+            <div className="flex items-center justify-between mb-4 pb-2 border-b">
+              <div>
+                <h2 className="text-lg font-semibold text-gray-800">
+                  展区故事
+                </h2>
+                <p className="text-xs text-gray-500 mt-1">
+                  {currentMode === "timeline"
+                    ? "时间轴模式：可设置每个故事的年代"
+                    : currentMode === "map"
+                      ? "地图模式：可按原籍省份分组"
+                      : "列表模式：拖拽可调整排序"}
+                </p>
+              </div>
+              <button
+                onClick={() => setShowAddModal(true)}
+                className="text-sm text-sage-600 hover:text-sage-800"
+              >
+                + 添加故事
+              </button>
+            </div>
+
+            {stories.length > 0 ? (
+              <div className="space-y-2 max-h-[500px] overflow-y-auto pr-1">
+                {stories.map((story, index) => {
+                  const meta = storiesMeta.find((m) => m.story_id === story.id);
+                  const isEditing = editingMetaId === story.id;
+                  return (
+                    <div
+                      key={story.id}
+                      className={`p-3 bg-gray-50 rounded border-2 transition-colors ${
+                        draggedIndex === index
+                          ? "border-sage-400 bg-sage-50"
+                          : "border-transparent"
+                      }`}
+                    >
+                      <div
+                        draggable={currentMode !== "timeline"}
+                        onDragStart={() => handleDragStart(index)}
+                        onDragOver={(e) => handleDragOver(e, index)}
+                        onDragEnd={handleDragEnd}
+                        className="flex items-start gap-3"
+                      >
+                        {currentMode !== "timeline" && (
+                          <span className="text-gray-400 text-sm w-6 cursor-move pt-0.5">
+                            {index + 1}
+                          </span>
+                        )}
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <p className="text-sm font-medium text-gray-800 truncate">
+                                {story.title}
+                              </p>
+                              <p className="text-xs text-gray-500">
+                                {story.storyteller_name} ·{" "}
+                                {story.origin_province}
+                              </p>
+                            </div>
+                            <div className="flex items-center gap-1 flex-shrink-0">
+                              {currentMode === "timeline" && (
+                                <button
+                                  onClick={() =>
+                                    setEditingMetaId(
+                                      isEditing ? null : story.id,
+                                    )
+                                  }
+                                  className="text-xs px-2 py-1 rounded bg-blue-100 text-blue-700 hover:bg-blue-200"
+                                >
+                                  {isEditing ? "收起" : "设年代"}
+                                </button>
+                              )}
+                              <span
+                                className={`px-2 py-0.5 rounded-full text-xs ${
+                                  story.status === "exhibited"
+                                    ? "bg-green-100 text-green-700"
+                                    : "bg-gray-100 text-gray-600"
+                                }`}
+                              >
+                                {story.status === "exhibited"
+                                  ? "已入展"
+                                  : "草稿"}
+                              </span>
+                              <button
+                                onClick={() => handleRemoveStory(story.id)}
+                                className="text-red-400 hover:text-red-600 p-1"
+                              >
+                                <svg
+                                  className="w-4 h-4"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  viewBox="0 0 24 24"
+                                >
+                                  <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2}
+                                    d="M6 18L18 6M6 6l12 12"
+                                  />
+                                </svg>
+                              </button>
+                            </div>
+                          </div>
+
+                          {currentMode === "timeline" && (
+                            <div className="mt-2 flex items-center gap-2 flex-wrap">
+                              {isEditing ? (
+                                <>
+                                  <input
+                                    type="number"
+                                    placeholder="年代，如1950"
+                                    value={meta?.timeline_year || ""}
+                                    onChange={(e) =>
+                                      handleMetaChange(
+                                        story.id,
+                                        "timeline_year",
+                                        e.target.value,
+                                      )
+                                    }
+                                    className="w-28 px-2 py-1 text-xs border border-gray-300 rounded"
+                                  />
+                                  <span className="text-xs text-gray-400">
+                                    或直接选：
+                                  </span>
+                                  {[
+                                    "1940",
+                                    "1950",
+                                    "1960",
+                                    "1970",
+                                    "1980",
+                                    "1990",
+                                    "2000",
+                                  ].map((y) => (
+                                    <button
+                                      key={y}
+                                      onClick={() =>
+                                        handleMetaChange(
+                                          story.id,
+                                          "timeline_year",
+                                          y,
+                                        )
+                                      }
+                                      className={`text-xs px-2 py-0.5 rounded ${
+                                        String(meta?.timeline_year) === y
+                                          ? "bg-sage-600 text-white"
+                                          : "bg-gray-200 text-gray-600"
+                                      }`}
+                                    >
+                                      {y}s
+                                    </button>
+                                  ))}
+                                  <button
+                                    onClick={() => handleSaveMeta(story.id)}
+                                    className="text-xs px-2 py-1 rounded bg-sage-600 text-white hover:bg-sage-700"
+                                  >
+                                    保存
+                                  </button>
+                                </>
+                              ) : (
+                                <>
+                                  <span className="text-xs text-gray-500">
+                                    时间轴年代：
+                                  </span>
+                                  <span className="text-xs px-2 py-0.5 rounded bg-brown-100 text-brown-800">
+                                    {meta?.timeline_year
+                                      ? `${meta.timeline_year}年代`
+                                      : "未设置"}
+                                  </span>
+                                  {story.story_year && (
+                                    <span className="text-xs text-gray-400">
+                                      (故事自带：{story.story_year}s)
+                                    </span>
+                                  )}
+                                </>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="text-center text-gray-400 py-12">
+                暂无故事，点击右上角添加
+              </p>
+            )}
+
+            {currentMode === "timeline" &&
+              storiesMeta.filter((m) => m.timeline_year).length > 0 && (
+                <div className="mt-4 pt-4 border-t border-gray-100">
+                  <p className="text-xs font-medium text-gray-600 mb-2">
+                    年代分布预览：
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {Object.entries(
+                      storiesMeta
+                        .filter((m) => m.timeline_year)
+                        .reduce((acc, m) => {
+                          const y = m.timeline_year;
+                          acc[y] = (acc[y] || 0) + 1;
+                          return acc;
+                        }, {}),
+                    )
+                      .sort((a, b) => Number(a[0]) - Number(b[0]))
+                      .map(([year, count]) => (
+                        <span
+                          key={year}
+                          className="text-xs px-2 py-1 rounded-full bg-paper-dark/30 text-ink"
+                        >
+                          {year}年代 · {count}篇
+                        </span>
+                      ))}
+                  </div>
+                </div>
+              )}
+
+            {currentMode === "map" && (
+              <div className="mt-4 pt-4 border-t border-gray-100">
+                <p className="text-xs font-medium text-gray-600 mb-2">
+                  原籍省份分布：
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {Object.entries(
+                    stories.reduce((acc, s) => {
+                      const p = s.origin_province || "其他";
+                      acc[p] = (acc[p] || 0) + 1;
+                      return acc;
+                    }, {}),
+                  )
+                    .sort((a, b) => b[1] - a[1])
+                    .map(([prov, count]) => (
+                      <span
+                        key={prov}
+                        className="text-xs px-2 py-1 rounded-full bg-sage-100 text-sage-700"
+                      >
+                        {prov} · {count}篇
+                      </span>
+                    ))}
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
@@ -394,6 +663,7 @@ export default function AdminExhibitionEdit() {
                     </p>
                     <p className="text-xs text-gray-500">
                       {story.storyteller_name} · {story.origin_province}
+                      {story.story_year ? ` · ${story.story_year}年代` : ""}
                     </p>
                   </button>
                 ))

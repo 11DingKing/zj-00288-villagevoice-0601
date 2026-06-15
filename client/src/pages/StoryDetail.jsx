@@ -1,9 +1,19 @@
 import { useState, useEffect } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useSearchParams } from "react-router-dom";
 import { publicApi } from "../utils/api.js";
+
+function formatFileSize(bytes) {
+  if (!bytes) return "";
+  const k = 1024;
+  const sizes = ["B", "KB", "MB", "GB"];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + " " + sizes[i];
+}
 
 export default function StoryDetail() {
   const { id } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const fromSlug = searchParams.get("from");
   const [story, setStory] = useState(null);
   const [comments, setComments] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -13,6 +23,9 @@ export default function StoryDetail() {
     content: "",
   });
   const [submittingComment, setSubmittingComment] = useState(false);
+  const [sequence, setSequence] = useState([]);
+  const [seqIndex, setSeqIndex] = useState(-1);
+  const [previewImage, setPreviewImage] = useState(null);
 
   useEffect(() => {
     const load = async () => {
@@ -22,6 +35,14 @@ export default function StoryDetail() {
 
         const commentsRes = await publicApi.getComments(id);
         setComments(commentsRes.data.comments);
+
+        if (fromSlug) {
+          const seqRes = await publicApi.getExhibitionStorySequence(fromSlug);
+          const list = seqRes.data.sequence || [];
+          setSequence(list);
+          const idx = list.findIndex((s) => String(s.id) === String(id));
+          setSeqIndex(idx);
+        }
       } catch (err) {
         console.error(err);
       } finally {
@@ -29,7 +50,7 @@ export default function StoryDetail() {
       }
     };
     load();
-  }, [id]);
+  }, [id, fromSlug]);
 
   const handleLike = async () => {
     if (liked) return;
@@ -45,7 +66,6 @@ export default function StoryDetail() {
   const handleCommentSubmit = async (e) => {
     e.preventDefault();
     if (!commentForm.author_name.trim() || !commentForm.content.trim()) return;
-
     setSubmittingComment(true);
     try {
       const res = await publicApi.addComment(id, commentForm);
@@ -57,6 +77,20 @@ export default function StoryDetail() {
       setSubmittingComment(false);
     }
   };
+
+  const media = story?.media || [];
+  const images = media.filter((m) => m.type === "image");
+  const audios = media.filter((m) => m.type === "audio");
+  const videos = media.filter((m) => m.type === "video");
+
+  const prevStory = seqIndex > 0 ? sequence[seqIndex - 1] : null;
+  const nextStory =
+    seqIndex >= 0 && seqIndex < sequence.length - 1
+      ? sequence[seqIndex + 1]
+      : null;
+
+  const buildLink = (s) =>
+    fromSlug ? `/story/${s.id}?from=${fromSlug}` : `/story/${s.id}`;
 
   if (loading) {
     return (
@@ -89,28 +123,108 @@ export default function StoryDetail() {
   }
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-12">
-      <Link
-        to="/browse"
-        className="inline-flex items-center gap-1 text-brown-700 hover:text-brown-900 text-sm mb-6"
-      >
-        <svg
-          className="w-4 h-4"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M15 19l-7-7 7-7"
-          />
-        </svg>
-        返回列表
-      </Link>
+    <div className="max-w-4xl mx-auto px-4 py-10">
+      {fromSlug && (prevStory || nextStory) && (
+        <div className="mb-6 flex items-center justify-between gap-4 p-4 bg-paper-dark/20 rounded-xl">
+          <div className="flex-1">
+            {prevStory ? (
+              <Link
+                to={buildLink(prevStory)}
+                className="flex items-center gap-2 text-brown-700 hover:text-brown-900 group"
+              >
+                <svg
+                  className="w-5 h-5 group-hover:-translate-x-1 transition-transform"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M15 19l-7-7 7-7"
+                  />
+                </svg>
+                <div className="min-w-0">
+                  <p className="text-xs text-ink-light/70">上一篇</p>
+                  <p className="text-sm font-medium truncate">
+                    {prevStory.title}
+                  </p>
+                </div>
+              </Link>
+            ) : (
+              <div />
+            )}
+          </div>
+          <div className="text-center flex-shrink-0 px-4">
+            <Link
+              to={`/exhibitions/${fromSlug}`}
+              className="text-xs text-sage-600 hover:text-sage-800 hover:underline"
+            >
+              返回展区导览
+            </Link>
+            {seqIndex >= 0 && (
+              <p className="text-xs text-ink-light/60 mt-1">
+                第 {seqIndex + 1} / {sequence.length} 篇
+              </p>
+            )}
+          </div>
+          <div className="flex-1 text-right">
+            {nextStory ? (
+              <Link
+                to={buildLink(nextStory)}
+                className="flex items-center gap-2 justify-end text-brown-700 hover:text-brown-900 group"
+              >
+                <div className="min-w-0">
+                  <p className="text-xs text-ink-light/70">下一篇</p>
+                  <p className="text-sm font-medium truncate">
+                    {nextStory.title}
+                  </p>
+                </div>
+                <svg
+                  className="w-5 h-5 group-hover:translate-x-1 transition-transform"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M9 5l7 7-7 7"
+                  />
+                </svg>
+              </Link>
+            ) : (
+              <div />
+            )}
+          </div>
+        </div>
+      )}
 
-      <article className="paper-card p-8 md:p-12 mb-8">
+      {!fromSlug && (
+        <Link
+          to="/browse"
+          className="inline-flex items-center gap-1 text-brown-700 hover:text-brown-900 text-sm mb-6"
+        >
+          <svg
+            className="w-4 h-4"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M15 19l-7-7 7-7"
+            />
+          </svg>
+          返回列表
+        </Link>
+      )}
+
+      <article className="paper-card p-6 md:p-10 mb-8">
         <div className="flex flex-wrap gap-2 mb-4">
           <span className="tag tag-brown">
             {story.origin_province}
@@ -125,9 +239,14 @@ export default function StoryDetail() {
               {story.theme}
             </span>
           )}
+          {story.story_year && (
+            <span className="tag bg-blue-100 text-blue-700">
+              {story.story_year}年代
+            </span>
+          )}
         </div>
 
-        <h1 className="text-3xl md:text-4xl font-serif font-bold text-brown-800 mb-4">
+        <h1 className="text-2xl md:text-4xl font-serif font-bold text-brown-800 mb-4 leading-tight">
           {story.title}
         </h1>
 
@@ -191,14 +310,157 @@ export default function StoryDetail() {
           )}
         </div>
 
-        <div className="prose prose-brown max-w-none">
+        {audios.length > 0 && (
+          <div className="mb-8">
+            <h3 className="text-sm font-serif font-semibold text-sage-700 mb-3 flex items-center gap-2">
+              <svg
+                className="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"
+                />
+              </svg>
+              讲述录音（{audios.length}）
+            </h3>
+            <div className="space-y-3">
+              {audios.map((m) => (
+                <div
+                  key={m.id}
+                  className="p-4 bg-sage-50 border border-sage-200 rounded-xl"
+                >
+                  <p className="text-sm text-sage-800 font-medium mb-2 truncate">
+                    {m.original_name || m.filename}
+                    {m.description && (
+                      <span className="text-xs text-sage-600 ml-2 font-normal">
+                        — {m.description}
+                      </span>
+                    )}
+                  </p>
+                  <audio
+                    controls
+                    src={`http://localhost:3002${m.url}`}
+                    className="w-full"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {videos.length > 0 && (
+          <div className="mb-8">
+            <h3 className="text-sm font-serif font-semibold text-terracotta-700 mb-3 flex items-center gap-2">
+              <svg
+                className="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"
+                />
+              </svg>
+              视频素材（{videos.length}）
+            </h3>
+            <div className="space-y-4">
+              {videos.map((m) => (
+                <div
+                  key={m.id}
+                  className="overflow-hidden rounded-xl border border-terracotta-200 bg-terracotta-50"
+                >
+                  <video
+                    controls
+                    src={`http://localhost:3002${m.url}`}
+                    className="w-full"
+                  />
+                  {(m.original_name || m.description) && (
+                    <p className="text-sm text-terracotta-800 p-3">
+                      {m.original_name}
+                      {m.description && (
+                        <span className="text-xs text-terracotta-600 ml-2">
+                          — {m.description}
+                        </span>
+                      )}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div className="prose prose-brown max-w-none mb-8">
           <div className="text-ink leading-loose whitespace-pre-line text-base first-letter:text-5xl first-letter:font-serif first-letter:font-bold first-letter:text-brown-700 first-letter:float-left first-letter:mr-2 first-letter:leading-none">
             {story.content}
           </div>
         </div>
 
+        {images.length > 0 && (
+          <div className="mb-8">
+            <h3 className="text-sm font-serif font-semibold text-brown-700 mb-4 flex items-center gap-2">
+              <svg
+                className="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+                />
+              </svg>
+              老照片（{images.length}）
+            </h3>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {images.map((m) => (
+                <figure
+                  key={m.id}
+                  onClick={() =>
+                    setPreviewImage(`http://localhost:3002${m.url}`)
+                  }
+                  className="group cursor-pointer overflow-hidden rounded-lg border-2 border-paper-dark/20 hover:border-brown-400 transition-all bg-white shadow-sm hover:shadow-md"
+                >
+                  <div className="aspect-[4/3] overflow-hidden bg-paper-dark/10">
+                    <img
+                      src={`http://localhost:3002${m.url}`}
+                      alt={m.original_name || ""}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    />
+                  </div>
+                  {(m.original_name || m.description) && (
+                    <figcaption className="p-2 text-xs text-ink-light border-t border-paper-dark/20">
+                      <p className="truncate">{m.original_name}</p>
+                      {m.description && (
+                        <p className="text-brown-700 mt-1 line-clamp-2">
+                          {m.description}
+                        </p>
+                      )}
+                      {m.size && (
+                        <p className="text-[10px] text-ink-light/60 mt-1">
+                          {formatFileSize(m.size)}
+                        </p>
+                      )}
+                    </figcaption>
+                  )}
+                </figure>
+              ))}
+            </div>
+          </div>
+        )}
+
         {story.research_notes && (
-          <div className="mt-10 p-5 bg-sage-50 border-l-4 border-sage-500 rounded-r-lg">
+          <div className="mt-6 p-5 bg-sage-50 border-l-4 border-sage-500 rounded-r-lg">
             <h4 className="font-serif font-semibold text-sage-700 mb-2 flex items-center gap-2">
               <svg
                 className="w-5 h-5"
@@ -215,7 +477,7 @@ export default function StoryDetail() {
               </svg>
               背景考据
             </h4>
-            <p className="text-sage-700 text-sm leading-relaxed">
+            <p className="text-sage-700 text-sm leading-relaxed whitespace-pre-line">
               {story.research_notes}
             </p>
           </div>
@@ -263,18 +525,83 @@ export default function StoryDetail() {
             <span>{liked ? "已点赞" : "点赞"}</span>
             <span className="font-medium">{story.likes}</span>
           </button>
-
           <div className="text-sm text-ink-light/70">
             投稿编号：{story.submission_number}
           </div>
         </div>
       </article>
 
-      <section className="paper-card p-8">
+      {fromSlug && (prevStory || nextStory) && (
+        <div className="mb-8 grid grid-cols-2 gap-4">
+          {prevStory ? (
+            <Link
+              to={buildLink(prevStory)}
+              className="p-4 bg-paper-dark/20 rounded-xl hover:bg-paper-dark/40 transition-colors group"
+            >
+              <p className="text-xs text-ink-light/70 mb-1 flex items-center gap-1">
+                <svg
+                  className="w-3 h-3 group-hover:-translate-x-1 transition-transform"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M15 19l-7-7 7-7"
+                  />
+                </svg>
+                上一篇 · 第 {seqIndex} 篇
+              </p>
+              <p className="text-sm font-medium text-brown-800 line-clamp-2">
+                {prevStory.title}
+              </p>
+              <p className="text-xs text-ink-light/60 mt-1">
+                {prevStory.storyteller_name}
+              </p>
+            </Link>
+          ) : (
+            <div />
+          )}
+          {nextStory ? (
+            <Link
+              to={buildLink(nextStory)}
+              className="p-4 bg-paper-dark/20 rounded-xl hover:bg-paper-dark/40 transition-colors group text-right"
+            >
+              <p className="text-xs text-ink-light/70 mb-1 flex items-center gap-1 justify-end">
+                下一篇 · 第 {seqIndex + 2} 篇
+                <svg
+                  className="w-3 h-3 group-hover:translate-x-1 transition-transform"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M9 5l7 7-7 7"
+                  />
+                </svg>
+              </p>
+              <p className="text-sm font-medium text-brown-800 line-clamp-2">
+                {nextStory.title}
+              </p>
+              <p className="text-xs text-ink-light/60 mt-1">
+                {nextStory.storyteller_name}
+              </p>
+            </Link>
+          ) : (
+            <div />
+          )}
+        </div>
+      )}
+
+      <section className="paper-card p-6 md:p-8">
         <h2 className="text-xl font-serif font-semibold text-brown-800 mb-6">
           留言 ({comments.length})
         </h2>
-
         <form onSubmit={handleCommentSubmit} className="mb-8">
           <div className="grid md:grid-cols-3 gap-4 mb-4">
             <div className="md:col-span-1">
@@ -312,7 +639,6 @@ export default function StoryDetail() {
             {submittingComment ? "提交中..." : "发表留言"}
           </button>
         </form>
-
         <div className="space-y-4">
           {comments.length > 0 ? (
             comments.map((comment) => (
@@ -345,6 +671,37 @@ export default function StoryDetail() {
           )}
         </div>
       </section>
+
+      {previewImage && (
+        <div
+          className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4"
+          onClick={() => setPreviewImage(null)}
+        >
+          <button
+            className="absolute top-4 right-4 text-white/80 hover:text-white p-2"
+            onClick={() => setPreviewImage(null)}
+          >
+            <svg
+              className="w-8 h-8"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          </button>
+          <img
+            src={previewImage}
+            alt=""
+            className="max-w-full max-h-full object-contain rounded-lg shadow-2xl"
+          />
+        </div>
+      )}
     </div>
   );
 }

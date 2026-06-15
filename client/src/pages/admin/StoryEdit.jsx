@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { adminApi } from "../../utils/api.js";
+import MediaUploader from "../../components/MediaUploader.jsx";
 
 const STATUS_OPTIONS = [
   { value: "draft", label: "草稿" },
@@ -42,6 +43,16 @@ const THEMES = [
   "其他",
 ];
 
+const GENERATIONS = [
+  { label: "1940年代及以前", value: "1940" },
+  { label: "1950年代", value: "1950" },
+  { label: "1960年代", value: "1960" },
+  { label: "1970年代", value: "1970" },
+  { label: "1980年代", value: "1980" },
+  { label: "1990年代", value: "1990" },
+  { label: "2000年代及以后", value: "2000" },
+];
+
 export default function AdminStoryEdit() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -51,10 +62,15 @@ export default function AdminStoryEdit() {
   const [exhibitions, setExhibitions] = useState([]);
   const [storyExhibitions, setStoryExhibitions] = useState([]);
   const [showExhibitionModal, setShowExhibitionModal] = useState(false);
+  const [media, setMedia] = useState([]);
+  const [selectedMediaIds, setSelectedMediaIds] = useState([]);
+  const [mediaLoading, setMediaLoading] = useState(false);
+  const [previewItem, setPreviewItem] = useState(null);
 
   useEffect(() => {
     loadStory();
     loadExhibitions();
+    loadMedia();
   }, [id]);
 
   const loadStory = async () => {
@@ -67,6 +83,17 @@ export default function AdminStoryEdit() {
       console.error(err);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const loadMedia = async () => {
+    try {
+      const res = await adminApi.getStoryMedia(id);
+      const list = res.data.media || [];
+      setMedia(list);
+      setSelectedMediaIds(list.filter((m) => m.is_selected).map((m) => m.id));
+    } catch (err) {
+      console.error(err);
     }
   };
 
@@ -97,11 +124,15 @@ export default function AdminStoryEdit() {
         village_location: story.village_location,
         village_name: story.village_name,
         theme: story.theme,
+        story_year: story.story_year ? Number(story.story_year) : null,
         content: story.content,
         research_notes: story.research_notes,
         status: story.status,
       });
+
+      await adminApi.batchSelectMedia(id, selectedMediaIds);
       alert("保存成功");
+      loadMedia();
     } catch (err) {
       alert(err.response?.data?.error || "保存失败");
     } finally {
@@ -138,6 +169,19 @@ export default function AdminStoryEdit() {
     }
   };
 
+  const handleDeleteMedia = async (mediaId) => {
+    try {
+      await adminApi.deleteMedia(mediaId);
+      setMedia((prev) => prev.filter((m) => m.id !== mediaId));
+      setSelectedMediaIds((prev) => prev.filter((x) => x !== mediaId));
+    } catch (err) {
+      alert(err.response?.data?.error || "删除失败");
+    }
+  };
+
+  const uploadMediaFn = (files, onProgress) =>
+    adminApi.uploadStoryMedia(id, files, onProgress);
+
   if (loading) {
     return (
       <div className="animate-pulse space-y-4">
@@ -165,6 +209,12 @@ export default function AdminStoryEdit() {
       </div>
     );
   }
+
+  const typeStats = {
+    image: media.filter((m) => m.type === "image").length,
+    audio: media.filter((m) => m.type === "audio").length,
+    video: media.filter((m) => m.type === "video").length,
+  };
 
   return (
     <div>
@@ -215,17 +265,15 @@ export default function AdminStoryEdit() {
             <h2 className="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b">
               基本信息
             </h2>
-
             <div className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   投稿编号
                 </label>
-                <p className="text-gray-600 bg-gray-50 px-3 py-2 rounded-md">
+                <p className="text-gray-600 bg-gray-50 px-3 py-2 rounded-md font-mono">
                   {story.submission_number}
                 </p>
               </div>
-
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   标题 *
@@ -238,8 +286,7 @@ export default function AdminStoryEdit() {
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:border-sage-500 focus:outline-none"
                 />
               </div>
-
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-3 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
                     讲述人姓名 *
@@ -264,8 +311,25 @@ export default function AdminStoryEdit() {
                     className="w-full px-3 py-2 border border-gray-300 rounded-md focus:border-sage-500 focus:outline-none"
                   />
                 </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    故事年代
+                  </label>
+                  <select
+                    name="story_year"
+                    value={story.story_year || ""}
+                    onChange={handleChange}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:border-sage-500 focus:outline-none"
+                  >
+                    <option value="">未设置</option>
+                    {GENERATIONS.map((g) => (
+                      <option key={g.value} value={g.value}>
+                        {g.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
-
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -297,7 +361,6 @@ export default function AdminStoryEdit() {
                   />
                 </div>
               </div>
-
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -324,7 +387,6 @@ export default function AdminStoryEdit() {
                   />
                 </div>
               </div>
-
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   故事主题
@@ -342,7 +404,6 @@ export default function AdminStoryEdit() {
                   ))}
                 </select>
               </div>
-
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   故事正文
@@ -356,6 +417,51 @@ export default function AdminStoryEdit() {
                 />
               </div>
             </div>
+          </div>
+
+          <div className="bg-white rounded-lg shadow-sm p-6">
+            <div className="flex items-center justify-between mb-4 pb-2 border-b">
+              <h2 className="text-lg font-semibold text-gray-800">素材管理</h2>
+              <div className="flex gap-4 text-sm">
+                <span className="text-brown-700">图片 {typeStats.image}</span>
+                <span className="text-sage-700">音频 {typeStats.audio}</span>
+                <span className="text-terracotta-700">
+                  视频 {typeStats.video}
+                </span>
+                <span className="text-gray-600 font-medium">
+                  入展 {selectedMediaIds.length}/{media.length}
+                </span>
+              </div>
+            </div>
+            <p className="text-sm text-gray-500 mb-4">
+              勾选素材即可将其选入展览展示。所有上传的素材均保留，未勾选的素材仅后台可见。
+            </p>
+            <MediaUploader
+              media={media}
+              onMediaChange={(list) => {
+                setMedia(list);
+              }}
+              uploadFn={uploadMediaFn}
+              showSelection
+              selected={selectedMediaIds}
+              onSelectionChange={setSelectedMediaIds}
+            />
+            {media.length > 0 && (
+              <div className="mt-4 grid grid-cols-2 gap-3">
+                <div className="p-3 bg-sage-50 rounded border border-sage-200">
+                  <p className="text-xs text-sage-700 mb-1">已选入展素材</p>
+                  <p className="text-lg font-bold text-sage-800">
+                    {selectedMediaIds.length}
+                  </p>
+                </div>
+                <div className="p-3 bg-gray-50 rounded border border-gray-200">
+                  <p className="text-xs text-gray-600 mb-1">总素材数</p>
+                  <p className="text-lg font-bold text-gray-800">
+                    {media.length}
+                  </p>
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="bg-white rounded-lg shadow-sm p-6">
